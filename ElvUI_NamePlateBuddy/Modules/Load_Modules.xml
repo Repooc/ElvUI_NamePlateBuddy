@@ -1,5 +1,5 @@
 <Ui xmlns='http://www.blizzard.com/wow/ui/'>
-	<Script file='IsFocusOverlay.lua'/>
+	<Script file='FocusTexture.lua'/>
 	<Script file='IsImportantBorder.lua'/>
 	<Script file='TargetIndicatorBorder.lua'/>
 </Ui>

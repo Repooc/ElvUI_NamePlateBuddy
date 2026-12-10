@@ -87,6 +87,13 @@ local function configTable()
 	local General = ACH:Group(L["General"], nil, 1, 'tab')
 	NameplateBuddy.args.general = General
 
+	--* Focus Health Texture
+	local Focus = ACH:Group(L["Focus"], nil, 3, nil, function(info) return GetOptionValue(info, E.db.npbuddy.isFocus, P.npbuddy.isFocus) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.isFocus, function() NPB:Update_IsFocus() end, ...) end)
+	General.args.focus = Focus
+	Focus.inline = true
+	Focus.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
+	Focus.args.statusbar = ACH:SharedMediaStatusbar(L["Health"], nil, 2, nil, nil, nil, function() return not E.db.npbuddy.isFocus.enabled end)
+
 	--* CastBar Tab
 	local CastBar = ACH:Group(L["CastBar"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.castbar, P.npbuddy.castbar) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.castbar, function() NPB:RefreshIsImportantBorders() end, ...) end)
 	General.args.castBar = CastBar

@@ -43,6 +43,7 @@ end
 function NPB:UpdateOptions()
 	NPB:RefreshTargetIndicatorBorders()
 	NPB:RefreshIsImportantBorders()
+	NPB:Update_IsFocus()
 end
 
 function NPB:Initialize()
@@ -60,6 +61,7 @@ function NPB:Initialize()
 	end)
 	NPB:SecureHook(NP, 'UpdatePlate', function(a, nameplate, updateBase)
 		NPB:Update_TargetIndicatorBorder(nameplate)
+		NPB:Update_FocusTexture(nameplate)
 		local db = NP:PlateDB(nameplate)
 		if updateBase and db.enable then
 			NPB:Update_IsImportantBorderStyle(nameplate.Castbar)
