@@ -191,13 +191,14 @@ local function configTable()
 	HealthBreak.args.description = ACH:Description(L["Equal breakpoints blend directly from bad to good."], 0)
 	HealthBreak.args.spacer1 = ACH:Spacer(2, 'full')
 	HealthBreak.args.bad = ACH:Color(L["Bad"], nil, 3)
-	HealthBreak.args.good = ACH:Color(L["Good"], nil, 4)
-	HealthBreak.args.neutral = ACH:Color(L["Neutral"], nil, 5)
+	HealthBreak.args.neutral = ACH:Color(L["Neutral"], nil, 4)
+	HealthBreak.args.good = ACH:Color(L["Good"], nil, 5)
 	HealthBreak.args.spacer2 = ACH:Spacer(10, 'full')
 	HealthBreak.args.low = ACH:Range(L["Low"], L["Health percentage where the border reaches the neutral color."], 11, { min = 0, max = 0.5, step = 0.01, isPercent = true })
 	HealthBreak.args.high = ACH:Range(L["High"], L["Health percentage where the border reaches the good color."], 12, { min = 0.5, max = 1, step = 0.01, isPercent = true })
-	HealthBreak.args.threshold = ACH:MultiSelect(L["Use Health Colors"], L["Unchecked colors use your class color, or the custom border color when class coloring is off."], 20, { bad = L["Bad"], good = L["Good"], neutral = L["Neutral"] }, nil, nil, function(_, key) return E.db.npbuddy.nameplates.colors.healthBreak.threshold[key] end, function(_, key, value) E.db.npbuddy.nameplates.colors.healthBreak.threshold[key] = value NP:ConfigureAll() end)
-	for _, key in ipairs({ 'bad', 'neutral', 'good' }) do
+	local healthColorKeys = { 'bad', 'neutral', 'good' }
+	HealthBreak.args.threshold = ACH:MultiSelect(L["Use Health Colors"], L["Unchecked colors use your class color, or the custom border color when class coloring is off."], 20, { L["Bad"], L["Neutral"], L["Good"] }, nil, nil, function(_, key) return E.db.npbuddy.nameplates.colors.healthBreak.threshold[healthColorKeys[key]] end, function(_, key, value) E.db.npbuddy.nameplates.colors.healthBreak.threshold[healthColorKeys[key]] = value NP:ConfigureAll() end)
+	for _, key in ipairs(healthColorKeys) do
 		local color = key
 		HealthBreak.args[color].disabled = function() local db = E.db.npbuddy.nameplates return not db.enabled or not db.colorByHealth or not db.colors.healthBreak.threshold[color] end
 	end
