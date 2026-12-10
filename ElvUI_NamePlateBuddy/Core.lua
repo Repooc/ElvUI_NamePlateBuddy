@@ -6,7 +6,7 @@ local AddOnName, Engine = ...
 local NPB = E:NewModule(AddOnName, 'AceHook-3.0', 'AceEvent-3.0')
 _G[AddOnName] = Engine
 
-local GetAddOnMetadata = C_AddOns.GetAddOnMetadata
+local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
 
 NPB.Title = GetAddOnMetadata(AddOnName, 'Title')
 
@@ -17,14 +17,19 @@ function NPB:Print(...)
 end
 
 function NPB:ParseVersionString()
-	local version = GetAddOnMetadata(AddOnName, 'Version')
-	local prevVersion = GetAddOnMetadata(AddOnName, 'X-PreviousVersion')
-	if strfind(version, 'project%-version') then
+	local version = GetAddOnMetadata(AddOnName, 'Version') or ''
+	local prevVersion = GetAddOnMetadata(AddOnName, 'X-PreviousVersion') or '0.0.0'
+	if version == '' or strfind(version, 'project%-version') then
 		return prevVersion, prevVersion..'-git', nil, true
-	else
-		local release, extra = strmatch(version, '^v?([%d.]+)(.*)')
-		return tonumber(release), release..extra, extra ~= ''
 	end
+
+	local release, extra = strmatch(version, '^v?(%d[%d.]*)(.*)')
+	if release and not strfind(release, '%.%.') and not strfind(release, '%.$') and (extra == '' or strfind(extra, '^[-+]')) then
+		return release, release..extra, extra ~= ''
+	end
+
+	-- Packager can use a bare commit hash when no release tag is available.
+	return prevVersion, version, true
 end
 
 NPB.version, NPB.versionString, NPB.versionDev, NPB.versionGit = NPB:ParseVersionString()
