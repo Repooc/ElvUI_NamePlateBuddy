@@ -1,18 +1,36 @@
--- Simplified Chinese localization file for zhCN.
+-- Simplified Chinese localization.
+-- Only NamePlate Buddy additions are listed; shared labels come from ElvUI.
+-- Replace true or the English value with a translation. Keep keys and %s placeholders unchanged.
 local L = ElvUI[1].Libs.ACL:NewLocale('ElvUI', 'zhCN')
 
-L["NPB_CREDITS"] = "Just a want to give credit to The following people for helping me maintain this addon with testing, coding, textures and people who also have helped me through donations. Please note for donation acknowledgments, only the names of people who messaged me or noted in the donation will be listed as you ask (within reason of course)."
+L["AddOns on CurseForge"] = true
+L["AddOns on Wago"] = true
+L["Border Color"] = true
+L["Border Thickness"] = true
 L["Coding"] = true
-L["Curseforge Page"] = true
-L["Download"] = true
-L["Help Testing Development Versions"] = true
-L["Help"] = true
+L["Color by Class"] = true
+L["Color by Class (Player)"] = true
+L["Color by Health (Gradient)"] = true
+L["Community"] = true
+L["CurseForge Page"] = true
+L["Donors"] = true
+L["Equal breakpoints blend directly from bad to good."] = true
+L["Focus Health Texture"] = true
+L["Health Colors"] = true
+L["Health colors take priority over class and custom colors. Blizzard's color curves can display the gradient even when health values are restricted."] = true
+L["Health percentage where the border reaches the good color."] = true
+L["Health percentage where the border reaches the neutral color."] = true
+L["Important Cast Border"] = true
+L["Important cast borders are unavailable on this WoW version."] = true
+L["NPB_CREDITS"] = "Thanks to everyone who helps maintain NamePlate Buddy through code, testing, artwork, translations, and donations. Donor names are listed on request."
+L["NamePlate Buddy requires ElvUI %s or later. Update ElvUI, then reload your UI."] = true
+L["No donors listed yet."] = true
+L["Replace the focus nameplate's health texture. The previous texture is restored when focus changes or this feature is disabled."] = true
+L["Support"] = true
+L["Supporters"] = true
+L["Target Indicator Border"] = true
+L["Testers"] = true
+L["Unchecked colors use your class color, or the custom border color when class coloring is off."] = true
+L["Use Health Colors"] = true
+L["Use your class color when health coloring is off, unavailable, or a health color is unchecked."] = true
 L["Wago Page"] = true
-
---! Do not translate as they are in ElvUI Locales already
--- L["Credits"]
--- L["Discord"]
--- L["Enable"]
--- L["Support"]
--- L["Ticket Tracker"]
--- L["Border Color"]

@@ -15,7 +15,7 @@ NPB.Configs = {}
 NPB.Media = { ArrowsBorder = {}, Textures = {} }
 
 function NPB:Print(...)
-	(E.db and _G[E.db.general.messageRedirect] or _G.DEFAULT_CHAT_FRAME):AddMessage(strjoin('', E.media.hexvaluecolor or '|cff00b3ff', 'Nameplate Buddy:|r ', ...)) -- I put DEFAULT_CHAT_FRAME as a fail safe.
+	(E.db and _G[E.db.general.messageRedirect] or _G.DEFAULT_CHAT_FRAME):AddMessage(strjoin('', E.media.hexvaluecolor or '|cff00b3ff', 'NamePlate Buddy:|r ', ...)) -- I put DEFAULT_CHAT_FRAME as a fail safe.
 end
 
 function NPB:ParseVersionString()

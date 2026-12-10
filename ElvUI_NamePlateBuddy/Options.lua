@@ -5,7 +5,7 @@ local ACH = E.Libs.ACH
 local Media = NPB.Media
 
 local DONATORS = {
-	'None to be displayed at this time.',
+	L["No donors listed yet."],
 }
 
 local DEVELOPERS = {
@@ -83,7 +83,7 @@ end
 local function GetMainCategory()
 	local rrp = E.Options.args.rrp
 	if not rrp then
-		rrp = ACH:Group('|cff00FF98Repooc Reforged|r |cffA330C9Plugins|r', nil, 6)
+		rrp = ACH:Group('|cff00FF98Repooc Reforged|r |cffA330C9'..L["Plugins"]..'|r', nil, 6)
 		E.Options.args.rrp = rrp
 	end
 
@@ -94,7 +94,7 @@ local function GetMainCategory()
 		help.args.support = ACH:Group(L["Support"], nil, 1)
 		help.args.support.inline = true
 		local links = {
-			{ 'curse', L["AddOns on Curseforge"], 'https://legacy.curseforge.com/members/repooc/projects' },
+			{ 'curse', L["AddOns on CurseForge"], 'https://legacy.curseforge.com/members/repooc/projects' },
 			{ 'wago', L["AddOns on Wago"], 'https://addons.wago.io/user/Repooc' },
 			{ 'discord', L["Discord"], 'https://repoocreforged.dev/discord' }
 		}
@@ -114,7 +114,7 @@ local function GetMainCategory()
 		table.sort(supporters, function(a, b) return E:StripString(a) < E:StripString(b) end)
 		help.args.supporters = ACH:Group(L["Supporters"], nil, 8)
 		help.args.supporters.inline = true
-		help.args.supporters.args.string = ACH:Description('|cff00FF98Repooc Reforged|r |cffA330C9Community|r|n'..table.concat(supporters, '|n'), 1, 'medium')
+		help.args.supporters.args.string = ACH:Description('|cff00FF98Repooc Reforged|r |cffA330C9'..L["Community"]..'|r|n'..table.concat(supporters, '|n'), 1, 'medium')
 	end
 
 	return rrp
@@ -138,7 +138,7 @@ local function configTable()
 	Focus.args.statusbar = ACH:SharedMediaStatusbar(L["Texture"], nil, 2, nil, nil, nil, function() return not E.db.npbuddy.isFocus.enabled end)
 
 	--* CastBar Tab
-	local CastBar = ACH:Group(L["Castbar"], nil, 2)
+	local CastBar = ACH:Group(L["Cast Bar"], nil, 2)
 	NameplateBuddy.args.castBar = CastBar
 	CastBar.args.unavailable = ACH:Description(L["Important cast borders are unavailable on this WoW version."], 0)
 	CastBar.args.unavailable.hidden = function() return NPB.SupportsImportantCasts end
@@ -176,7 +176,7 @@ local function configTable()
 	IndicatorBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IndicatorBorder.args.color = ACH:Color(L["Border Color"], nil, 3)
 	IndicatorBorder.args.spacer2 = ACH:Spacer(4, 'full')
-	IndicatorBorder.args.colorByHealth = ACH:Toggle(L["Color by Health (Gradient)"], L["Health coloring takes priority over class and custom border colors. Unavailable health values use the class or custom color."], 5)
+	IndicatorBorder.args.colorByHealth = ACH:Toggle(L["Color by Health (Gradient)"], L["Health colors take priority over class and custom colors. Blizzard's color curves can display the gradient even when health values are restricted."], 5)
 	IndicatorBorder.args.colorByPlayerClass = ACH:Toggle(L["Color by Class (Player)"], L["Use your class color when health coloring is off, unavailable, or a health color is unchecked."], 6)
 	IndicatorBorder.args.color.disabled = function() local db = E.db.npbuddy.nameplates return not db.enabled or db.colorByPlayerClass end
 	IndicatorBorder.args.colorByHealth.disabled = function() return not E.db.npbuddy.nameplates.enabled end
@@ -211,7 +211,7 @@ local function configTable()
 	Help.args.support = Support
 	Support.inline = true
 	Support.args.wago = ACH:Execute(L["Wago Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://addons.wago.io/addons/nameplate-buddy-elvui-plugin') end, nil, nil, 140)
-	Support.args.curse = ACH:Execute(L["Curseforge Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/nameplate-buddy-elvui-plugin') end, nil, nil, 140)
+	Support.args.curse = ACH:Execute(L["CurseForge Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/nameplate-buddy-elvui-plugin') end, nil, nil, 140)
 	Support.args.git = ACH:Execute(L["Ticket Tracker"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://github.com/Repooc/ElvUI_NamePlateBuddy/issues') end, nil, nil, 140)
 	Support.args.discord = ACH:Execute(L["Discord"], nil, 3, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://repoocreforged.dev/discord') end, nil, nil, 140)
 
@@ -225,12 +225,12 @@ local function configTable()
 	Coding.inline = true
 	Coding.args.string = ACH:Description(DEVELOPER_STRING, 1, 'medium')
 
-	local Testers = ACH:Group(L["Help Testing Development Versions"], nil, 7)
+	local Testers = ACH:Group(L["Testers"], nil, 7)
 	Help.args.testers = Testers
 	Testers.inline = true
 	Testers.args.string = ACH:Description(TESTER_STRING, 1, 'medium')
 
-	local Donators = ACH:Group(L["Donators"], nil, 8)
+	local Donators = ACH:Group(L["Donors"], nil, 8)
 	Help.args.donators = Donators
 	Donators.inline = true
 	Donators.args.string = ACH:Description(DONATOR_STRING, 1, 'medium')
