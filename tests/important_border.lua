@@ -159,7 +159,7 @@ wipe = function(tbl) for key in pairs(tbl) do tbl[key] = nil end end
 ElvUI[2] = setmetatable({}, { __index = function(_, key) return key end })
 assert(loadfile('ElvUI_NamePlateBuddy/Core.lua'))('ElvUI_NamePlateBuddy', {})
 function NPB:SetupIsFocus() end
-function NPB:SetupTargetIndicatorBorder() end
+function NPB:RefreshTargetIndicatorBorders() end
 NPB:Initialize()
 border = castbar.IsImportantBorder
 assert(border:IsShown(), 'initialization must refresh existing castbars')

@@ -1,10 +1,12 @@
 local E = unpack(ElvUI)
 local NP = E.NamePlates
 local NPB = E:GetModule('ElvUI_NamePlateBuddy')
+local canUseHealthCurve = UnitHealthPercent and C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum and Enum.LuaCurveType and E.CreateColorCurve
 
 local targetIndicatorsBorder = {'TopIndicatorBorder', 'LeftIndicatorBorder', 'RightIndicatorBorder'}
 function NPB:Construct_TargetIndicatorBorder(nameplate)
 	if not nameplate then return end
+	if nameplate.TargetIndicatorBorder then return nameplate.TargetIndicatorBorder end
 
 	local TargetIndicatorBorder = CreateFrame('Frame', '$parentTargetIndicatorBorder', nameplate)
 
@@ -15,29 +17,30 @@ function NPB:Construct_TargetIndicatorBorder(nameplate)
 		TargetIndicatorBorder[object] = indicator
 	end
 
+	nameplate.TargetIndicatorBorder = TargetIndicatorBorder
 	return TargetIndicatorBorder
 end
 
 function NPB:Update_TargetIndicatorBorder(nameplate)
 	if not nameplate then return end
 
-    local enabled = nameplate:IsElementEnabled('TargetIndicatorBorder')
-	if nameplate.frameType == 'PLAYER' then
+	local enabled = nameplate:IsElementEnabled('TargetIndicatorBorder')
+	local db = NP:PlateDB(nameplate)
+	local tdb = NP.db.units.TARGET
+	local npbDB = E.db.npbuddy.nameplates
+	if nameplate.frameType == 'PLAYER' or not npbDB.enabled or not db.enable or db.nameOnly or tdb.glowStyle == 'none' then
 		if enabled then
 			nameplate:DisableElement('TargetIndicatorBorder')
 		end
 
 		return
-	elseif not enabled then
-		nameplate:EnableElement('TargetIndicatorBorder')
 	end
+	if not nameplate.Health or not nameplate.TargetIndicator then return end
 
-	local tdb = NP.db.units.TARGET
-	local npbDB = E.db.npbuddy.nameplates
-	local indicator = nameplate.TargetIndicatorBorder
+	local indicator = NPB:Construct_TargetIndicatorBorder(nameplate)
 	indicator:SetFrameLevel(0)
 
-	indicator.arrow = E.Media.ArrowsBorder[NP.db.units.TARGET.arrow] or E.Media.ArrowsBorder[E.Media.Arrows.Arrow9] or nil
+	indicator.arrow = E.Media.ArrowsBorder[tdb.arrow] or E.Media.ArrowsBorder.Arrow9
 	indicator.style = tdb.glowStyle
 	indicator.border = npbDB.enabled
 	indicator.borderColor = npbDB.color
@@ -52,19 +55,28 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 	indicator.neutral = indicator.neutralThreshold and npbDB.colors.healthBreak.neutral or indicator.colorByPlayerClass and E.myClassColor or indicator.borderColor
 	indicator.good = indicator.goodThreshold and npbDB.colors.healthBreak.good or indicator.colorByPlayerClass and E.myClassColor or indicator.borderColor
 
+	if canUseHealthCurve and indicator.colorByHealth and not indicator.healthCurve then
+		indicator.healthCurve = E:CreateColorCurve(Enum.LuaCurveType.Linear)
+	end
 	if indicator.healthCurve then
 		indicator.healthCurve:ClearPoints()
-		indicator.healthCurve:AddPoint(0, {r = indicator.bad.r, g = indicator.bad.g, b = indicator.bad.b, a = 1})
-		indicator.healthCurve:AddPoint(indicator.low, {r = indicator.neutral.r, g = indicator.neutral.g, b = indicator.neutral.b, a = 1})
-		indicator.healthCurve:AddPoint(indicator.high, {r = indicator.neutral.r, g = indicator.neutral.g, b = indicator.neutral.b, a= 1})
-		indicator.healthCurve:AddPoint(1, {r = indicator.good.r, g = indicator.good.g, b = indicator.good.b, a = 1})
+		-- Match manual interpolation: neutral at low, good at high.
+		-- Coincident breakpoints blend directly from bad to good.
+		local first = indicator.low == 0 and indicator.neutral or indicator.bad
+		indicator.healthCurve:AddPoint(0, { r = first.r, g = first.g, b = first.b, a = 1 })
+		if indicator.low > 0 and indicator.low < indicator.high then
+			indicator.healthCurve:AddPoint(indicator.low, { r = indicator.neutral.r, g = indicator.neutral.g, b = indicator.neutral.b, a = 1 })
+		end
+		indicator.healthCurve:AddPoint(indicator.high, { r = indicator.good.r, g = indicator.good.g, b = indicator.good.b, a = 1 })
+		if indicator.high < 1 then
+			indicator.healthCurve:AddPoint(1, { r = indicator.good.r, g = indicator.good.g, b = indicator.good.b, a = 1 })
+		end
 	end
 
 	if indicator.style ~= 'none' and indicator.border then
 		local style, scale, spacing = tdb.glowStyle, tdb.arrowScale, tdb.arrowSpacing
 		local bcolor = E.db.npbuddy.nameplates.color
 		local r, g, b = bcolor.r, bcolor.g, bcolor.b
-		local db = NP:PlateDB(nameplate)
 
 		-- background glow is 2, 6, and 8; 2 is background glow only
 		if not db.health.enable and (style ~= 'style2' and style ~= 'style6' and style ~= 'style8') then
@@ -74,6 +86,7 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 
 		-- top arrow is 3, 5, 6
 		if indicator.TopIndicatorBorder and (style == 'style3' or style == 'style5' or style == 'style6') then
+			indicator.TopIndicatorBorder:ClearAllPoints()
 			indicator.TopIndicatorBorder:Point('BOTTOM', nameplate.Health, 'TOP', 0, spacing)
 			indicator.TopIndicatorBorder:SetVertexColor(r, g, b, 1)
 			indicator.TopIndicatorBorder:SetScale(scale)
@@ -81,6 +94,8 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 
 		-- side arrows are 4, 7, 8
 		if indicator.LeftIndicatorBorder and indicator.RightIndicatorBorder and (style == 'style4' or style == 'style7' or style == 'style8') then
+			indicator.LeftIndicatorBorder:ClearAllPoints()
+			indicator.RightIndicatorBorder:ClearAllPoints()
 			indicator.LeftIndicatorBorder:Point('LEFT', nameplate.Health, 'RIGHT', spacing, 0)
 			indicator.RightIndicatorBorder:Point('RIGHT', nameplate.Health, 'LEFT', -spacing, 0)
 			indicator.LeftIndicatorBorder:SetVertexColor(r, g, b, 1)
@@ -89,13 +104,13 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 			indicator.RightIndicatorBorder:SetScale(scale)
 		end
 	end
+	if not enabled then nameplate:EnableElement('TargetIndicatorBorder') end
+	if indicator.ForceUpdate and nameplate.__unit then indicator:ForceUpdate() end
 end
 
-function NPB:SetupTargetIndicatorBorder()
-	-- NPB:SecureHook(NP, 'StylePlate', function(_, nameplate)
-	-- 	nameplate.TargetIndicatorBorder = NPB:Construct_TargetIndicatorBorder(nameplate)
-	-- end)
-	-- NPB:SecureHook(NP, 'UpdatePlate', function(_, nameplate)
-	-- 	NPB:Update_TargetIndicatorBorder(nameplate)
-	-- end)
+function NPB:RefreshTargetIndicatorBorders()
+	if not NP.Initialized then return end
+	for nameplate in pairs(NP.Plates) do
+		NPB:Update_TargetIndicatorBorder(nameplate)
+	end
 end

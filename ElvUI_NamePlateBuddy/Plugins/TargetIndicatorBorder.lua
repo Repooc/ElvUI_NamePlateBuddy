@@ -1,9 +1,9 @@
 local E = unpack(ElvUI)
-local NP = E:GetModule('NamePlates')
 local ElvUF = E.oUF
 
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
+local UnitHealthPercent = UnitHealthPercent
 
 --[[ Target Glow Style Option Variables
 	style1:'Border',
@@ -50,6 +50,7 @@ local function LerpColor(a, b, t)
 end
 
 local function GetBorderColor(element, unit)
+	local fallback = element.colorByPlayerClass and E.myClassColor or element.borderColor
 	if element.colorByHealth then
 		if element.healthCurve then
 			local ok, colorObj = pcall(UnitHealthPercent, unit, true, element.healthCurve)
@@ -57,13 +58,17 @@ local function GetBorderColor(element, unit)
 				local r, g, b = colorObj:GetRGB()
 				return { r = r, g = g, b = b }
 			end
+			return fallback
 		end
 
-		-- fallback to manual calculation
+		-- Older clients may lack curves; never calculate with restricted health.
 		local health, maxHealth = UnitHealth(unit), UnitHealthMax(unit)
+		if E:IsSecretValue(health) or E:IsSecretValue(maxHealth) then return fallback end
 		local perc = (maxHealth > 0 and health/maxHealth) or 0
 		if perc >= element.high then
 			return element.good
+		elseif element.low >= element.high then
+			return LerpColor(element.bad, element.good, perc / element.high)
 		elseif perc >= element.low then
 			local t = (perc - element.low) / (element.high - element.low)
 			return LerpColor(element.neutral, element.good, t)
@@ -71,12 +76,8 @@ local function GetBorderColor(element, unit)
 			local t = perc / element.low
 			return LerpColor(element.bad, element.neutral, t)
 		end
-	elseif element.colorByPlayerClass and E.myclass and E.myClassColor then
-		local classColor = E.myClassColor
-		return { r = classColor.r, g = classColor.g, b = classColor.b }
-	else
-		return element.borderColor
 	end
+	return fallback
 end
 
 local function Update(self)
@@ -87,42 +88,11 @@ local function Update(self)
 
 	HideIndicators(element)
 
-	if element.style ~= 'none' and element.border and self.TargetIndicator:IsVisible() then
+	if element.style ~= 'none' and element.border and self.TargetIndicator and self.TargetIndicator:IsVisible() then
 		local isTarget = E:UnitIsUnit(self.__unit, 'target')
-		-- local lowHealth = not E.Retail and (element.lowHealthThreshold > 0) --! ElvUI Orig
-		-- local lowHealth = not E.Retail and (element.low > 0)
-
 		if isTarget then
-			if element.colorByHealth or element.colorByPlayerClass then
-				local color = GetBorderColor(element, self.__unit)
-				ShowIndicators(element, isTarget, color)
-			else
-				ShowIndicators(element, isTarget, element.borderColor)
-			end
-		else
-			ShowIndicators(element, isTarget, element.borderColor)
+			ShowIndicators(element, isTarget, GetBorderColor(element, self.__unit))
 		end
-		-- if element.colorByHealth then
-			-- local color = GetBorderColor(element, self.__unit)
-			-- ShowIndicators(element, isTarget, color)
-		-- else
-			-- if isTarget and (element.preferGlowColor or not lowHealth) then --! ElvUI Orig
-			-- if isTarget and not lowHealth then
-			-- 	ShowIndicators(element, isTarget, element.borderColor)
-			-- elseif lowHealth then
-			-- 	-- local health, maxHealth = UnitHealth(self.__unit), UnitHealthMax(self.__unit)
-			-- 	-- local perc = (maxHealth > 0 and health/maxHealth) or 0
-
-			-- 	-- color tables are class updated in UpdateMedia
-			-- 	-- if perc <= element.low * 0.5 then
-			-- 	-- 	ShowIndicators(element, isTarget, NP.db.colors.lowHealthHalf)
-			-- 	-- elseif perc <= element.low then
-			-- 	-- 	ShowIndicators(element, isTarget, NP.db.colors.lowHealthColor)
-			-- 	-- elseif isTarget then
-			-- 		ShowIndicators(element, isTarget, element.borderColor)
-			-- 	-- end
-			-- end
-		-- end
 	end
 
 	if element.PostUpdate then
@@ -143,14 +113,6 @@ local function Enable(self)
 	if element then
 		element.__owner = self
 		element.ForceUpdate = ForceUpdate
-
-		if not element.border then element.border = true end
-		if not element.style then element.style = 'style1' end
-		if not element.colorByHealth then element.colorByHealth = false end
-		if not element.healthColors then element.healthColors = { good = {r = 0.2, g = 0.8, b = 0.2, a = 1}, neutral = {r = 0.85, g = 0.85, b = 0.15, a = 1}, bad = {r = 0.8, g = 0.2, b = 0.2, a = 1} } end
-		if not element.high then element.high = 0.6 end
-		if not element.low then element.low = 0.3 end
-		if not element.healthCurve then element.healthCurve = E:CreateColorCurve(Enum.LuaCurveType.Linear or 0) end
 
 		if element.TopIndicatorBorder and element.TopIndicatorBorder:IsObjectType('Texture') and not element.TopIndicatorBorder:GetTexture() then
 			element.TopIndicatorBorder:SetTexture(E.Media.Textures.ArrowUp)

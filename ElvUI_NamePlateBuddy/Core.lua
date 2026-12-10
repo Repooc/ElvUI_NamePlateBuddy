@@ -41,6 +41,7 @@ local function GetOptions()
 end
 
 function NPB:UpdateOptions()
+	NPB:RefreshTargetIndicatorBorders()
 	NPB:RefreshIsImportantBorders()
 end
 
@@ -48,7 +49,6 @@ function NPB:Initialize()
 	EP:RegisterPlugin(AddOnName, GetOptions, nil, NPB.versionString)
 	if not NP.Initialized then return end
 
-	NPB:SetupTargetIndicatorBorder()
 	NPB:SetupIsFocus()
 	NPB:SetupIsImportantBorder()
 	NPB:SecureHook(NP, 'StylePlate', function(_, nameplate)
@@ -59,10 +59,9 @@ function NPB:Initialize()
 		NPB:Construct_IsImportantBorder(nameplate.Castbar)
 	end)
 	NPB:SecureHook(NP, 'UpdatePlate', function(a, nameplate, updateBase)
+		NPB:Update_TargetIndicatorBorder(nameplate)
 		local db = NP:PlateDB(nameplate)
 		if updateBase and db.enable then
-			NPB:Update_TargetIndicatorBorder(nameplate)
-
 			NPB:Update_IsImportantBorderStyle(nameplate.Castbar)
 		end
 	end)
