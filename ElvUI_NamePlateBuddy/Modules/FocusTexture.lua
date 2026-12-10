@@ -57,4 +57,10 @@ function NPB:SetupIsFocus()
 	NPB:SecureHook(NP, 'Update_StatusBars', function() NPB:Update_IsFocus() end)
 	NPB:SecureHook(NP, 'NAME_PLATE_UNIT_ADDED', function(nameplate) NPB:Update_FocusTexture(nameplate) end)
 	NPB:SecureHook(NP, 'NAME_PLATE_UNIT_REMOVED', function(nameplate) NPB:Restore_FocusTexture(nameplate) end)
+	-- oUF stores these callbacks before plugin initialization.
+	local driver = NP.PlateDriver
+	if driver then
+		NPB:SecureHook(driver, 'addedCallback', function(nameplate) NPB:Update_FocusTexture(nameplate) end)
+		NPB:SecureHook(driver, 'removedCallback', function(nameplate) NPB:Restore_FocusTexture(nameplate) end)
+	end
 end

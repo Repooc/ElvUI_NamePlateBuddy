@@ -27,6 +27,14 @@ function NPB:Construct_IsImportantBorder(castbar)
 	border:Hide()
 	castbar.IsImportantBorder = border
 	NPB:HookScript(castbar, 'OnHide', function() NPB:Hide_IsImportantBorder(castbar) end)
+	if IsSpellImportant then
+		-- Castbars copy their callbacks from NP when constructed. Hook each
+		-- instance so bars created before plugin initialization work too.
+		NPB:SecureHook(castbar, 'PostCastStart', function() NPB:Castbar_PostCastStart(castbar) end)
+		for _, method in ipairs({ 'PostCastStop', 'PostCastFail', 'PostCastInterrupted' }) do
+			NPB:SecureHook(castbar, method, function() NPB:Hide_IsImportantBorder(castbar) end)
+		end
+	end
 
 	return border
 end
@@ -107,19 +115,7 @@ function NPB:SetupIsImportantBorder()
 	if not IsSpellImportant then return end
 
 	-- Keep callbacks installed when disabled so toggling on needs no reload.
-	if not NPB:IsHooked(NP, 'Castbar_PostCastStart') then
-		NPB:SecureHook(NP, 'Castbar_PostCastStart', function(castbar) NPB:Castbar_PostCastStart(castbar) end)
-	end
-
-	local methods = {
-		'Castbar_PostCastStop',
-		'Castbar_PostCastFail',
-		'Castbar_PostCastInterrupted',
-	}
-
-	for _, method in ipairs(methods) do
-		if not NPB:IsHooked(NP, method) then
-			NPB:SecureHook(NP, method, function(castbar) NPB:Hide_IsImportantBorder(castbar) end)
-		end
+	for nameplate in pairs(NP.Plates) do
+		NPB:Construct_IsImportantBorder(nameplate.Castbar)
 	end
 end
