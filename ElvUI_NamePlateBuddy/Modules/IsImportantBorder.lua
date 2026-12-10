@@ -64,6 +64,17 @@ function NPB:Update_IsImportantBorderStyle(castbar)
 	border:SetBackdropBorderColor(r, g, b, a)
 end
 
+function NPB:Show_IsImportantGlow(border)
+	local db = E.db.npbuddy.castbar.isImportantBorder
+	-- ElvUI's glow wrapper passes custom colors straight to LibCustomGlow.
+	local custom = {}
+	for key, value in pairs(db.customGlow) do custom[key] = value end
+	local color = custom.color
+	custom.color = { color.r, color.g, color.b, color.a }
+	LCG.ShowOverlayGlow(border, custom)
+	border.glowStyle = custom.style
+end
+
 function NPB:Castbar_PostCastStart(castbar)
 	if not castbar then return end
 	NPB:Hide_IsImportantBorder(castbar)
@@ -88,13 +99,7 @@ function NPB:Castbar_PostCastStart(castbar)
 	border:Show()
 	if db.customGlow.enabled == false then return end
 
-	-- ElvUI's glow wrapper passes custom colors straight to LibCustomGlow.
-	local custom = {}
-	for key, value in pairs(db.customGlow) do custom[key] = value end
-	local color = custom.color
-	custom.color = { color.r, color.g, color.b, color.a }
-	LCG.ShowOverlayGlow(border, custom)
-	border.glowStyle = custom.style
+	NPB:Show_IsImportantGlow(border)
 end
 
 function NPB:RefreshIsImportantBorders()

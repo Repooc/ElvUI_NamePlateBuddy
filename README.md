@@ -33,6 +33,8 @@ With target-arrow borders enabled, ElvUI's arrow picker shows shapes with matchi
 
 Health coloring takes priority over class coloring. Unchecked health colors use your class color, or your custom border color when class coloring is off.
 
+**Appearance Preview** opens a movable sample window docked to the right of ElvUI options, showing target arrows, focus texture, and important-cast highlights. Adjust sample health to check your arrow-border gradient while changing settings. Drag the preview to detach it; Shift-click its close button to dock it again. Sample bars use a fixed size; arrows follow ElvUI's Arrow Scale setting. Important-cast highlights require a supported client.
+
 Each feature has a **Reset to Defaults** button with confirmation. It restores only that feature in your current profile, leaving other plugin and ElvUI settings unchanged.
 
 ## WoW versions

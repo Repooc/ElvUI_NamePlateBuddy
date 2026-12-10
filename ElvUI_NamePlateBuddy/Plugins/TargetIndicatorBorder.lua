@@ -1,5 +1,6 @@
 local E = unpack(ElvUI)
 local ElvUF = E.oUF
+local NPB = E:GetModule('ElvUI_NamePlateBuddy')
 
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
@@ -49,6 +50,21 @@ local function LerpColor(a, b, t)
 	}
 end
 
+-- Shared by live health updates and the sample-health preview.
+function NPB:GetTargetBorderHealthColor(element, perc)
+	if perc >= element.high then
+		return element.good
+	elseif element.low >= element.high then
+		return LerpColor(element.bad, element.good, perc / element.high)
+	elseif perc >= element.low then
+		local t = (perc - element.low) / (element.high - element.low)
+		return LerpColor(element.neutral, element.good, t)
+	else
+		local t = perc / element.low
+		return LerpColor(element.bad, element.neutral, t)
+	end
+end
+
 local function GetBorderColor(element, unit)
 	local fallback = element.colorByPlayerClass and E.myClassColor or element.borderColor
 	if element.colorByHealth then
@@ -65,17 +81,7 @@ local function GetBorderColor(element, unit)
 		local health, maxHealth = UnitHealth(unit), UnitHealthMax(unit)
 		if E:IsSecretValue(health) or E:IsSecretValue(maxHealth) then return fallback end
 		local perc = (maxHealth > 0 and health/maxHealth) or 0
-		if perc >= element.high then
-			return element.good
-		elseif element.low >= element.high then
-			return LerpColor(element.bad, element.good, perc / element.high)
-		elseif perc >= element.low then
-			local t = (perc - element.low) / (element.high - element.low)
-			return LerpColor(element.neutral, element.good, t)
-		else
-			local t = perc / element.low
-			return LerpColor(element.bad, element.neutral, t)
-		end
+		return NPB:GetTargetBorderHealthColor(element, perc)
 	end
 	return fallback
 end

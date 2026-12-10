@@ -160,6 +160,8 @@ local function configTable()
 	Focus.args.description = ACH:Description(L["Replace the focus nameplate's health texture. The previous texture is restored when focus changes or this feature is disabled."], 0)
 	Focus.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
 	Focus.args.statusbar = ACH:SharedMediaStatusbar(L["Texture"], nil, 2, nil, nil, nil, function() return not E.db.npbuddy.isFocus.enabled end)
+	Focus.args.actionsSpacer = ACH:Spacer(99, 'full')
+	Focus.args.preview = ACH:Execute(L["Appearance Preview"], nil, 101, function() NPB:ToggleAppearancePreview() end, nil, nil, 180)
 	Focus.args.reset = CreateResetButton('isFocus', L["Focus Health Texture"])
 
 	--* CastBar Tab
@@ -172,6 +174,8 @@ local function configTable()
 	CastBar.args.isImportantBorder = IsImportantBorder
 	IsImportantBorder.inline = true
 	IsImportantBorder.hidden = function() return not NPB.SupportsImportantCasts end
+	IsImportantBorder.args.actionsSpacer = ACH:Spacer(99, 'full')
+	IsImportantBorder.args.preview = ACH:Execute(L["Appearance Preview"], nil, 101, function() NPB:ToggleAppearancePreview() end, nil, nil, 180)
 	IsImportantBorder.args.reset = CreateResetButton('castbar', L["Important Cast Border"])
 	IsImportantBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
 	IsImportantBorder.args.spacer1 = ACH:Spacer(2, 'full')
@@ -202,6 +206,7 @@ local function configTable()
 	--* Indicator Border Tab
 	local IndicatorBorder = ACH:Group(L["Target Indicator Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates, P.npbuddy.nameplates) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates, function() NP:ConfigureAll() end, ...) end)
 	NameplateBuddy.args.indicatorBorder = IndicatorBorder
+	IndicatorBorder.args.preview = ACH:Execute(L["Appearance Preview"], nil, 102, function() NPB:ToggleAppearancePreview() end, nil, nil, 180)
 	IndicatorBorder.args.actionsSpacer = ACH:Spacer(99, 'full')
 	IndicatorBorder.args.reset = CreateResetButton('nameplates', L["Target Indicator Border"])
 	IndicatorBorder.args.targetSettings = ACH:Execute(L["Open ElvUI Target Settings"], L["Open ElvUI's nameplate target settings to choose the arrow texture, indicator style, scale, and spacing."], 101, function() E.Libs.AceConfigDialog:SelectGroup('ElvUI', 'nameplates', 'targetGroup') end, nil, nil, 240)

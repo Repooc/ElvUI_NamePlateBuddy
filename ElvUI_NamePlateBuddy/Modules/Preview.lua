@@ -1,0 +1,244 @@
+local E, L = unpack(ElvUI)
+local NPB = E:GetModule('ElvUI_NamePlateBuddy')
+local NP = E.NamePlates
+local LSM = E.Libs.LSM
+local S = E:GetModule('Skins')
+
+local function Label(parent, text, y)
+	local label = parent:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
+	label:SetPoint('TOPLEFT', 18, y)
+	if E.private.skins.ace3Enable then label:FontTemplate() end
+	label:SetText(text)
+	return label
+end
+
+local function SampleBar(parent, y)
+	local bar = CreateFrame('StatusBar', nil, parent)
+	bar:SetSize(200, 18)
+	bar:SetPoint('TOP', 0, y)
+	bar:SetMinMaxValues(0, 100)
+	bar:SetValue(65)
+	local background = bar:CreateTexture(nil, 'BACKGROUND')
+	background:SetAllPoints()
+	background:SetColorTexture(0.12, 0.12, 0.12, 1)
+	return bar
+end
+
+local rotations = {
+	{ 1, 1, 1, 0, 0, 1, 0, 0 },
+	{ 1, 0, 0, 0, 1, 1, 0, 1 },
+	{ 1, 1, 0, 1, 1, 0, 0, 0 }
+}
+
+local function GlowKey(db)
+	local glow, color = db.customGlow, db.customGlow.color
+	return table.concat({ tostring(glow.enabled), glow.style, glow.speed, glow.duration, glow.size,
+		glow.lines, tostring(glow.startAnimation), tostring(glow.useColor), color.r, color.g, color.b, color.a }, ':')
+end
+
+local function DetachPreview(preview)
+	local left, top = preview:GetLeft(), preview:GetTop()
+	local scale = preview:GetEffectiveScale() / E.UIParent:GetEffectiveScale()
+	preview:ClearAllPoints()
+	if left and top then
+		preview:SetPoint('TOPLEFT', E.UIParent, 'BOTTOMLEFT', left * scale, top * scale)
+	else
+		preview:SetPoint('CENTER', E.UIParent, 'CENTER')
+	end
+	preview.dockedTo = nil
+end
+
+local function PositionPreview(preview)
+	if preview.userPlaced then return end
+	local options = E:Config_GetWindow()
+	if options and options:IsShown() then
+		if preview.dockedTo ~= options then
+			preview:ClearAllPoints()
+			preview:SetPoint('TOPLEFT', options, 'TOPRIGHT', 12, 0)
+			preview.dockedTo = options
+		end
+	elseif preview.dockedTo then
+		-- ElvUI released its window; stop following AceGUI's pooled frame.
+		DetachPreview(preview)
+	elseif not preview:GetPoint() then
+		preview:SetPoint('CENTER', E.UIParent, 'CENTER')
+	end
+end
+
+function NPB:UpdateAppearancePreview()
+	local preview = NPB.AppearancePreview
+	if not preview or not preview:IsShown() then return end
+	PositionPreview(preview)
+
+	local db, target = E.db.npbuddy, NP.db.units.TARGET
+	local texture = LSM:Fetch('statusbar', NP.db.statusbar) or E.media.normTex
+	local health = preview.health:GetValue()
+	preview.healthText:SetText(L["Sample Health"]..': '..math.floor(health + 0.5)..'%')
+	preview.target:SetValue(health)
+	preview.target:SetStatusBarTexture(texture)
+	preview.target:SetStatusBarColor(0.65, 0.2, 0.2)
+
+	local settings = db.nameplates
+	local fallback = settings.colorByPlayerClass and E.myClassColor or settings.color
+	local color = fallback
+	if settings.colorByHealth then
+		local colors = settings.colors.healthBreak
+		color = NPB:GetTargetBorderHealthColor({
+			low = colors.low, high = colors.high,
+			bad = colors.threshold.bad and colors.bad or fallback,
+			neutral = colors.threshold.neutral and colors.neutral or fallback,
+			good = colors.threshold.good and colors.good or fallback
+		}, health / 100)
+	end
+	local arrow = NPB:GetTargetArrow()
+	local nativeColor = NP.db.colors.glowColor
+	for index, pair in ipairs(preview.arrows) do
+		local top = index == 1
+		local visible = top and (target.glowStyle == 'style3' or target.glowStyle == 'style5' or target.glowStyle == 'style6')
+			or not top and (target.glowStyle == 'style4' or target.glowStyle == 'style7' or target.glowStyle == 'style8')
+		for layer, region in ipairs(pair) do
+			region:Hide()
+			region:ClearAllPoints()
+			if top then
+				region:SetPoint('BOTTOM', preview.target, 'TOP', 0, target.arrowSpacing)
+			elseif index == 2 then
+				region:SetPoint('LEFT', preview.target, 'RIGHT', target.arrowSpacing, 0)
+			else
+				region:SetPoint('RIGHT', preview.target, 'LEFT', -target.arrowSpacing, 0)
+			end
+			region:SetScale(target.arrowScale)
+			region:SetTexture(layer == 1 and NPB.Media.ArrowsBorder[arrow] or E.Media.Arrows[arrow])
+			local tint = layer == 1 and color or nativeColor
+			region:SetVertexColor(tint.r, tint.g, tint.b, layer == 1 and 1 or nativeColor.a)
+			if visible and (layer == 2 or settings.enabled) then region:Show() end
+		end
+	end
+
+	preview.focus:SetStatusBarTexture(db.isFocus.enabled and LSM:Fetch('statusbar', db.isFocus.statusbar, true) or texture)
+	preview.focus:SetStatusBarColor(0.2, 0.75, 0.3)
+	preview.focus:SetValue(health)
+	preview.cast:SetStatusBarTexture(texture)
+	preview.cast:SetStatusBarColor(0.9, 0.7, 0.2)
+	local cast = db.castbar.isImportantBorder
+	NPB:Update_IsImportantBorderStyle(preview.cast)
+	if NPB.SupportsImportantCasts and cast.enabled then
+		local border = preview.cast.IsImportantBorder
+		border:Show()
+		local key = GlowKey(cast)
+		if key ~= preview.glowKey then
+			NPB:Hide_IsImportantBorder(preview.cast)
+			border:Show()
+			if cast.customGlow.enabled ~= false then NPB:Show_IsImportantGlow(border) end
+			preview.glowKey = key
+		end
+	else
+		NPB:Hide_IsImportantBorder(preview.cast)
+		preview.glowKey = nil
+	end
+	preview.unavailable:SetShown(not NPB.SupportsImportantCasts)
+end
+
+function NPB:ToggleAppearancePreview()
+	local preview = NPB.AppearancePreview
+	if preview then
+		if not preview:IsShown() then PositionPreview(preview) end
+		preview:SetShown(not preview:IsShown())
+		return
+	end
+
+	preview = CreateFrame('Frame', 'NamePlateBuddyAppearancePreview', E.UIParent, 'BackdropTemplate')
+	NPB.AppearancePreview = preview
+	preview:SetSize(380, 400)
+	PositionPreview(preview)
+	preview:SetFrameStrata('FULLSCREEN_DIALOG')
+	preview:SetFrameLevel(100)
+	preview:SetClampedToScreen(true)
+	preview:SetMovable(true)
+	preview:EnableMouse(true)
+	preview:RegisterForDrag('LeftButton')
+	preview:SetScript('OnDragStart', function(self)
+		DetachPreview(self)
+		self.userPlaced = true
+		self:StartMoving()
+	end)
+	preview:SetScript('OnDragStop', function(self)
+		self:StopMovingOrSizing()
+		self.userPlaced = true
+	end)
+	preview:SetBackdrop({ bgFile = [[Interface\Buttons\WHITE8X8]], edgeFile = [[Interface\Buttons\WHITE8X8]], edgeSize = 1 })
+	preview:SetBackdropColor(0.06, 0.06, 0.06, 1)
+	preview:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
+	Label(preview, L["Appearance Preview"], -16)
+	local close = CreateFrame('Button', nil, preview, 'UIPanelCloseButton')
+	close:SetPoint('TOPRIGHT', -2, -2)
+	preview.close = close
+	close:SetScript('OnClick', function()
+		if IsShiftKeyDown() then
+			preview.userPlaced = nil
+			PositionPreview(preview)
+		else
+			preview:Hide()
+		end
+	end)
+	local description = Label(preview, L["Sample bars use a fixed size. Drag to detach; Shift-click the close button to dock on the right."], -44)
+	description:SetWidth(344)
+	description:SetJustifyH('LEFT')
+	description:SetTextColor(0.8, 0.8, 0.8)
+
+	Label(preview, L["Target Indicator Border"], -88)
+	preview.target = SampleBar(preview, -133)
+	preview.arrows = {}
+	for index, rotation in ipairs(rotations) do
+		local pair = {}
+		for layer = 1, 2 do
+			local region = preview.target:CreateTexture(nil, 'OVERLAY', nil, layer)
+			-- Keep the texture's native dimensions, as ElvUI does for live arrows.
+			region:SetTexCoord(unpack(rotation))
+			pair[layer] = region
+		end
+		preview.arrows[index] = pair
+	end
+	Label(preview, L["Focus Health Texture"], -182)
+	preview.focus = SampleBar(preview, -208)
+	Label(preview, L["Important Cast Border"], -250)
+	preview.cast = SampleBar(preview, -276)
+	preview.cast.IsImportantBorder = CreateFrame('Frame', nil, preview.cast, 'BackdropTemplate')
+	preview.unavailable = Label(preview, L["Important cast borders are unavailable on this WoW version."], -302)
+	preview.unavailable:SetWidth(344)
+	preview.unavailable:SetJustifyH('LEFT')
+	preview.healthText = Label(preview, '', -340)
+	preview.health = CreateFrame('Slider', nil, preview, 'BackdropTemplate')
+	preview.health:SetPoint('BOTTOMLEFT', 20, 18)
+	preview.health:SetSize(340, 12)
+	preview.health:EnableMouse(true)
+	preview.health:SetOrientation('HORIZONTAL')
+	preview.health:SetMinMaxValues(0, 100)
+	preview.health:SetValueStep(1)
+	preview.health:SetObeyStepOnDrag(true)
+	preview.health:SetBackdrop({ bgFile = [[Interface\Buttons\WHITE8X8]] })
+	preview.health:SetBackdropColor(0.2, 0.2, 0.2, 1)
+	preview.health:SetThumbTexture([[Interface\Buttons\UI-SliderBar-Button-Horizontal]])
+	preview.health:GetThumbTexture():SetSize(24, 24)
+	-- Match the options skin preference even though this is a native frame.
+	if E.private.skins.ace3Enable then
+		preview:SetTemplate('Transparent')
+		S:HandleCloseButton(close, preview, 2, 2)
+		S:HandleSliderFrame(preview.health)
+	end
+	preview.health:SetValue(65)
+	preview.health:SetScript('OnValueChanged', function() NPB:UpdateAppearancePreview() end)
+	preview:SetScript('OnShow', function() NPB:UpdateAppearancePreview() end)
+	preview:SetScript('OnHide', function()
+		NPB:Hide_IsImportantBorder(preview.cast)
+		preview.glowKey = nil
+	end)
+	local elapsed = 0
+	preview:SetScript('OnUpdate', function(_, delta)
+		elapsed = elapsed + delta
+		if elapsed < 0.15 then return end
+		elapsed = 0
+		NPB:UpdateAppearancePreview()
+	end)
+	tinsert(UISpecialFrames, 'NamePlateBuddyAppearancePreview')
+	NPB:UpdateAppearancePreview()
+end

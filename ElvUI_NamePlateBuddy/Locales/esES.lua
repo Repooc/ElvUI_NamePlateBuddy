@@ -5,6 +5,7 @@ local L = ElvUI[1].Libs.ACL:NewLocale('ElvUI', 'esES')
 
 L["AddOns on CurseForge"] = true
 L["AddOns on Wago"] = true
+L["Appearance Preview"] = true
 L["Border Color"] = true
 L["Border Thickness"] = true
 L["Coding"] = true
@@ -32,6 +33,8 @@ L["Replace the focus nameplate's health texture. The previous texture is restore
 L["Reset %s to defaults for the current profile?"] = true
 L["Reset to Defaults"] = true
 L["Restore only this feature's settings in the current profile."] = true
+L["Sample Health"] = true
+L["Sample bars use a fixed size. Drag to detach; Shift-click the close button to dock on the right."] = true
 L["Show an animated glow around the important cast border. Disable to keep only the border."] = true
 L["Support"] = true
 L["Supporters"] = true

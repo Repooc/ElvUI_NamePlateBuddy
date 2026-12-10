@@ -2,4 +2,5 @@
 	<Script file='FocusTexture.lua'/>
 	<Script file='IsImportantBorder.lua'/>
 	<Script file='TargetIndicatorBorder.lua'/>
+	<Script file='Preview.lua'/>
 </Ui>
