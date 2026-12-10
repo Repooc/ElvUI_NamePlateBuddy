@@ -41,7 +41,7 @@ local function GetOptions()
 end
 
 function NPB:UpdateOptions()
-
+	NPB:RefreshIsImportantBorders()
 end
 
 function NPB:Initialize()
@@ -66,6 +66,8 @@ function NPB:Initialize()
 			NPB:Update_IsImportantBorderStyle(nameplate.Castbar)
 		end
 	end)
+	NPB:UpdateOptions()
+	NPB:SecureHook(E, 'UpdateDB', function() NPB:UpdateOptions() end)
 end
 
 E.Libs.EP:HookInitialize(NPB, NPB.Initialize)

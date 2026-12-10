@@ -6,12 +6,26 @@ local IsSpellImportant = C_Spell and C_Spell.IsSpellImportant
 
 local EDGE_FILE = [[Interface\BUTTONS\WHITE8X8]]
 
+function NPB:Hide_IsImportantBorder(castbar)
+	local border = castbar and castbar.IsImportantBorder
+	if not border then return end
+
+	if border.glowStyle then
+		LCG.HideOverlayGlow(border, border.glowStyle)
+		border.glowStyle = nil
+	end
+	border:Hide()
+end
+
 function NPB:Construct_IsImportantBorder(castbar)
 	if not castbar then return end
+	if castbar.IsImportantBorder then return castbar.IsImportantBorder end
+
 	local border = CreateFrame('Frame', '$parentImportantIndicator', castbar, 'BackdropTemplate')
 	border:SetFrameLevel(castbar:GetFrameLevel() + 5)
 	border:Hide()
 	castbar.IsImportantBorder = border
+	NPB:HookScript(castbar, 'OnHide', function() NPB:Hide_IsImportantBorder(castbar) end)
 
 	return border
 end
@@ -24,6 +38,7 @@ function NPB:Update_IsImportantBorderStyle(castbar)
 	local backdropInfo = { edgeFile = EDGE_FILE, edgeSize = thickness }
 
 	local border = castbar.IsImportantBorder
+	border:SetFrameLevel(castbar:GetFrameLevel() + 5)
 	border:ClearAllPoints()
 	border:SetPoint('TOPLEFT', castbar, 'TOPLEFT', -thickness, thickness)
 	border:SetPoint('BOTTOMRIGHT', castbar, 'BOTTOMRIGHT', thickness, -thickness)
@@ -40,75 +55,70 @@ function NPB:Update_IsImportantBorderStyle(castbar)
 	border:SetBackdropBorderColor(r, g, b, a)
 end
 
-local function SetBorderVisibility(castbar, visible)
-	if not castbar or not castbar.IsImportantBorder then return end
-
-	if visible then
-		local db = E.db.npbuddy.castbar.isImportantBorder
-		if db.enabled and not castbar.IsImportantBorder:IsShown() then
-			castbar.IsImportantBorder:Show()
-			castbar.IsImportantBorder:SetAlpha(1)
-			LCG.ShowOverlayGlow(castbar.IsImportantBorder, db.customGlow)
-		end
-	else
-		if castbar.IsImportantBorder:IsShown() then
-			castbar.IsImportantBorder:Hide()
-			LCG.HideOverlayGlow(castbar.IsImportantBorder)
-		end
-	end
-end
-
 function NPB:Castbar_PostCastStart(castbar)
 	if not castbar then return end
-	local db = E.db.npbuddy.castbar.isImportantBorder
-	if not db.enabled then return end
+	NPB:Hide_IsImportantBorder(castbar)
 
-	local border = castbar.IsImportantBorder or NPB:Construct_IsImportantBorder(castbar)
-	if not border then return end
+	local db = E.db.npbuddy.castbar.isImportantBorder
+	if not db.enabled or not IsSpellImportant then return end
 
 	local spellID = castbar.spellID
-	if not spellID then return end
+	if not E:IsSecretValue(spellID) and not spellID then return end
 
-	local isImportant = IsSpellImportant and IsSpellImportant(spellID)
-	if E:IsSecretValue(isImportant) then
-		border:Show()
+	local isImportant = IsSpellImportant(spellID)
+	local secret = E:IsSecretValue(isImportant)
+	if not secret and not isImportant then return end
+
+	local border = NPB:Construct_IsImportantBorder(castbar)
+	NPB:Update_IsImportantBorderStyle(castbar)
+	if secret then
 		border:SetAlphaFromBoolean(isImportant, 1, 0)
-		LCG.ShowOverlayGlow(border, db.customGlow)
-	elseif isImportant then
-		SetBorderVisibility(castbar, true)
 	else
-		SetBorderVisibility(castbar, false)
+		border:SetAlpha(1)
 	end
+	border:Show()
+
+	-- ElvUI's glow wrapper passes custom colors straight to LibCustomGlow.
+	local custom = {}
+	for key, value in pairs(db.customGlow) do custom[key] = value end
+	local color = custom.color
+	custom.color = { color.r, color.g, color.b, color.a }
+	LCG.ShowOverlayGlow(border, custom)
+	border.glowStyle = custom.style
 end
 
-local function SecureHookIfNeeded(method, callback)
-	if not NPB:IsHooked(NP, method) then
-		NPB:SecureHook(NP, method, callback)
-	end
-end
+function NPB:RefreshIsImportantBorders()
+	if not NP.Initialized then return end
 
-local function UnhookIfNeeded(method)
-	if NPB:IsHooked(NP, method) then
-		NPB:Unhook(NP, method)
+	for nameplate in pairs(NP.Plates) do
+		local castbar = nameplate.Castbar
+		if castbar then
+			NPB:Hide_IsImportantBorder(castbar)
+			NPB:Update_IsImportantBorderStyle(castbar)
+			if castbar:IsShown() and (castbar.casting or castbar.channeling or castbar.empowering) then
+				NPB:Castbar_PostCastStart(castbar)
+			end
+		end
 	end
 end
 
 function NPB:SetupIsImportantBorder()
+	if not IsSpellImportant then return end
+
+	-- Keep callbacks installed when disabled so toggling on needs no reload.
+	if not NPB:IsHooked(NP, 'Castbar_PostCastStart') then
+		NPB:SecureHook(NP, 'Castbar_PostCastStart', function(castbar) NPB:Castbar_PostCastStart(castbar) end)
+	end
+
 	local methods = {
 		'Castbar_PostCastStop',
 		'Castbar_PostCastFail',
 		'Castbar_PostCastInterrupted',
 	}
 
-	if E.db.npbuddy.castbar.isImportantBorder.enabled then
-		SecureHookIfNeeded('Castbar_PostCastStart', function(castbar) NPB:Castbar_PostCastStart(castbar) end)
-		for _, method in ipairs(methods) do
-			SecureHookIfNeeded(method, function(castbar) SetBorderVisibility(castbar, false) end)
-		end
-	else
-		UnhookIfNeeded('Castbar_PostCastStart')
-		for _, method in ipairs(methods) do
-			UnhookIfNeeded(method)
+	for _, method in ipairs(methods) do
+		if not NPB:IsHooked(NP, method) then
+			NPB:SecureHook(NP, method, function(castbar) NPB:Hide_IsImportantBorder(castbar) end)
 		end
 	end
 end
