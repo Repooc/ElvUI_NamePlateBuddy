@@ -306,6 +306,25 @@ function NPB:ToggleAppearancePreview()
 	preview.cast.IsImportantBorder = CreateFrame('Frame', nil, preview.cast, 'BackdropTemplate')
 	preview.castStatus = StatusLabel(preview, -286)
 	preview.healthText = Label(preview, '', -324)
+	preview.sweep = CreateFrame('CheckButton', nil, preview, 'UICheckButtonTemplate')
+	preview.sweep:SetSize(24, 24)
+	preview.sweep:SetPoint('TOPLEFT', 196, -318)
+	preview.sweep:SetChecked(false)
+	local sweepLabel = Label(preview.sweep, L["Animate Health"], 0)
+	sweepLabel:ClearAllPoints()
+	sweepLabel:SetPoint('LEFT', preview.sweep, 'RIGHT', 2, 0)
+	sweepLabel:SetWidth(136)
+	sweepLabel:SetJustifyH('LEFT')
+	preview.sweep:SetScript('OnClick', function(self)
+		if self:GetChecked() then preview.sweepPhase = 100 - preview.health:GetValue() end
+	end)
+	preview.sweep:SetScript('OnEnter', function(self)
+		GameTooltip:SetOwner(self, 'ANCHOR_LEFT')
+		GameTooltip:AddLine(L["Animate Health"])
+		GameTooltip:AddLine(L["Sweep sample health from full to empty and back. Drag the health slider to stop."], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	preview.sweep:SetScript('OnLeave', function() GameTooltip:Hide() end)
 	preview.health = CreateFrame('Slider', nil, preview, 'BackdropTemplate')
 	preview.health:SetPoint('BOTTOMLEFT', 20, 18)
 	preview.health:SetSize(340, 12)
@@ -323,14 +342,19 @@ function NPB:ToggleAppearancePreview()
 		preview:SetTemplate('Transparent')
 		S:HandleCloseButton(close, preview, 2, 2)
 		S:HandleSliderFrame(preview.health)
+		S:HandleCheckBox(preview.sweep)
 	end
 	preview.health:SetValue(65)
-	preview.health:SetScript('OnValueChanged', function() NPB:UpdateAppearancePreview() end)
+	preview.health:SetScript('OnMouseDown', function() preview.sweep:SetChecked(false) end)
+	preview.health:SetScript('OnValueChanged', function()
+		if preview:IsShown() then UpdateSampleHealth(preview) end
+	end)
 	preview:SetScript('OnShow', function()
 		preview.refreshAppearance = true
 		NPB:UpdateAppearancePreview()
 	end)
 	preview:SetScript('OnHide', function()
+		preview.sweep:SetChecked(false)
 		preview.optionsFrame = nil
 		if preview.dockedTo then
 			preview:ClearAllPoints()
@@ -339,8 +363,17 @@ function NPB:ToggleAppearancePreview()
 		NPB:Hide_IsImportantBorder(preview.cast)
 		preview.glowKey = nil
 	end)
-	local elapsed = 0
-	preview:SetScript('OnUpdate', function(_, delta)
+	local elapsed, sweepElapsed = 0, 0
+	preview:SetScript('OnUpdate', function(self, delta)
+		if self.sweep:GetChecked() then
+			-- Five seconds in each direction, independent of frame rate.
+			self.sweepPhase = (self.sweepPhase + delta * 20) % 200
+			sweepElapsed = sweepElapsed + delta
+			if sweepElapsed >= 0.03 then
+				sweepElapsed = 0
+				self.health:SetValue(math.abs(100 - self.sweepPhase))
+			end
+		end
 		elapsed = elapsed + delta
 		if elapsed < 0.15 then return end
 		elapsed = 0

@@ -5,6 +5,7 @@ local L = ElvUI[1].Libs.ACL:NewLocale('ElvUI', 'koKR')
 
 L["AddOns on CurseForge"] = true
 L["AddOns on Wago"] = true
+L["Animate Health"] = true
 L["Animate the important cast border or add a glow. Disable to keep a steady border."] = true
 L["Appearance Preview"] = true
 L["Border Color"] = true
@@ -43,6 +44,7 @@ L["Segment Length"] = true
 L["Shift-Click to restore docking to the right of ElvUI options."] = true
 L["Support"] = true
 L["Supporters"] = true
+L["Sweep sample health from full to empty and back. Drag the health slider to stop."] = true
 L["Target Indicator Border"] = true
 L["Target borders disabled."] = true
 L["Testers"] = true
