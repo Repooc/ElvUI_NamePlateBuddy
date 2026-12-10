@@ -86,6 +86,7 @@ function NPB:Castbar_PostCastStart(castbar)
 		border:SetAlpha(1)
 	end
 	border:Show()
+	if db.customGlow.enabled == false then return end
 
 	-- ElvUI's glow wrapper passes custom colors straight to LibCustomGlow.
 	local custom = {}

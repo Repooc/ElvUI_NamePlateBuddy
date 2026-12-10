@@ -28,6 +28,7 @@ P.npbuddy = {
 			color = { r = 1, g = 1, b = 0, a = 1 },
 			thickness = 2,
 			customGlow = {
+				enabled = true,
 				style = 'Pixel Glow',
 				color = { r = 0.95, g = 0.95, b = 0, a = 0.9 },
 				startAnimation = true,
