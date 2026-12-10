@@ -150,9 +150,10 @@ local function configTable()
 	NPB:RefreshArrowOptions()
 
 	--* Plugin Section
-	local NameplateBuddy = ACH:Group(gsub(NPB.Title, "^.-|r%s", ""), nil, 6, 'tab', nil, nil, function() return not NP.Initialized end)
+	local title = gsub(NPB.Title, "^.-|r%s", "")
+	local NameplateBuddy = ACH:Group(title, nil, 6, 'tab', nil, nil, function() return not NP.Initialized end)
 	rrp.args.npb = NameplateBuddy
-	NameplateBuddy.args.version = ACH:Header(format('|cff99ff33%s|r', NPB.versionString), 1)
+	NameplateBuddy.args.version = ACH:Header(format('%s - |cff99ff33%s|r', title, NPB.versionString), 1)
 
 	--* Focus Health Texture
 	local Focus = ACH:Group(L["Focus Health Texture"], nil, 3, nil, function(info) return GetOptionValue(info, E.db.npbuddy.isFocus, P.npbuddy.isFocus) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.isFocus, function() NPB:Update_IsFocus() end, ...) end)
