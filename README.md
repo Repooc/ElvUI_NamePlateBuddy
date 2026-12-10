@@ -1,22 +1,43 @@
 [![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub Repo stars](https://img.shields.io/github/stars/repooc/ElvUI_NamePlateBuddy?style=for-the-badge&logo=github)](https://github.com/Repooc/ElvUI_NamePlateBuddy)
 
 # NamePlate Buddy *(ElvUI Plugin)*
-[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/614378?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/nameplate-buddy-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/614378?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/nameplate-buddy-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_NamePlateBuddy?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_NamePlateBuddy/tags)
+
+[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/1527058?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/nameplate-buddy-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/1527058?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/nameplate-buddy-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_NamePlateBuddy?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_NamePlateBuddy/tags)
 
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/Repooc?style=for-the-badge&logo=github)](https://github.com/sponsors/Repooc) [![Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Drepoocreforged%26type%3Dpatrons&style=for-the-badge)](https://patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged) 
+Customize ElvUI's nameplates with colored target arrow borders, important cast highlights, and a different health texture for your focus.
 
+## Features
 
-### Features:
-- **Easy Configuration:** The main options are all located in NamePlate Buddy's section once you navigate to the Repooc Reforged Plugins section at the bottom of the navigation bar in ElvUI's configuration window.
-- **Target Arrow Customizations (Adds Border Coloring Options):** Custom borders for various ElvUI built in Target Indicators for it's Nameplates! You have a bit more customization when it comes to some of those arrows and can now color the borders!
+- **Target-arrow borders:** Add borders to supported ElvUI target arrows. Choose a custom color, your class color, or a health gradient with adjustable colors and breakpoints.
+- **Important-cast highlights:** Add a border and glow to nameplate casts Blizzard marks as important. Customize the border's color and thickness, plus the glow's style, color, and animation settings. Available on clients that provide spell-importance information.
+- **Focus health texture:** Give your focus nameplate a different health-bar texture. Choose from SharedMedia textures, including the bundled **Trenchy Focus** texture. The previous texture returns when focus changes or the feature is disabled.
 
-### Future Updates:
-I strive to keep NamePlate Buddy up to everyone's needs. While I welcome and value your feedback, please understand that not all suggestions may be implemented. I'll carefully consider each idea for additional customization options and features, ensuring that any future updates align with the essence of this plugin which is aimed at making the current triggers that ElvUI sets, to be optional.
+Each feature can be enabled and configured separately in your ElvUI profile.
 
-Your input is crucial in shaping the journey of this addon. Thank you for being part of the community driving its growth!
+## Getting started
 
-*Note: Ensure you have ElvUI installed for functionality.*
+**Requires ElvUI 16.04 or newer, with ElvUI nameplates enabled.**
 
-Download now and get what you deserve!
+Install NamePlate Buddy with your addon manager, or place the `ElvUI_NamePlateBuddy` folder in your WoW client's `Interface/AddOns` folder. Enable the addon, then open ElvUI options with `/ec`.
 
-![Alt](https://repobeats.axiom.co/api/embed/836c346bff66e0f3f4252202b07e03388e6a6475.svg "Repobeats analytics image")
+Go to **Repooc Reforged Plugins > NamePlate Buddy**:
+
+- **Target Indicator Border:** Configure arrow-border colors and health breakpoints. Choose the arrow shape and target-indicator style in ElvUI's **NamePlates** settings.
+- **Castbar:** Configure important-cast borders and glows. A message explains when this feature is unavailable on your WoW client.
+- **Focus Health Texture:** Enable the focus effect and choose its texture.
+- **Help:** Find support links and credits.
+
+With target-arrow borders enabled, ElvUI's arrow picker shows shapes with matching border artwork. If a saved arrow has no matching border, a supported fallback is displayed; disabling borders restores your saved choice.
+
+Health coloring takes priority over class coloring. Unchecked health colors use your class color, or your custom border color when class coloring is off.
+
+## WoW versions
+
+NamePlate Buddy targets the WoW clients supported by ElvUI, including Wrath Titan Reforged. Features vary by client and by the information WoW allows addons to use. Blizzard's health curves allow your configured gradient to display even when health values are restricted. Class or custom border colors provide a fallback if health coloring is unavailable. Focus styling applies when the focus can be identified.
+
+## Need help?
+
+Visit the [Repooc Reforged Discord](https://repoocreforged.dev/discord) or [report an issue on GitHub](https://github.com/Repooc/ElvUI_NamePlateBuddy/issues). Include your WoW client/version, ElvUI and NamePlate Buddy versions, and any error message.
+
+Feedback and feature suggestions are welcome. Support development through the links above if you'd like to help keep the addon going.
