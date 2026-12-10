@@ -202,7 +202,9 @@ local function configTable()
 	--* Indicator Border Tab
 	local IndicatorBorder = ACH:Group(L["Target Indicator Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates, P.npbuddy.nameplates) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates, function() NP:ConfigureAll() end, ...) end)
 	NameplateBuddy.args.indicatorBorder = IndicatorBorder
+	IndicatorBorder.args.actionsSpacer = ACH:Spacer(99, 'full')
 	IndicatorBorder.args.reset = CreateResetButton('nameplates', L["Target Indicator Border"])
+	IndicatorBorder.args.targetSettings = ACH:Execute(L["Open ElvUI Target Settings"], L["Open ElvUI's nameplate target settings to choose the arrow texture, indicator style, scale, and spacing."], 101, function() E.Libs.AceConfigDialog:SelectGroup('ElvUI', 'nameplates', 'targetGroup') end, nil, nil, 240)
 	IndicatorBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(info, value) E.db.npbuddy.nameplates[info[#info]] = value NP:ConfigureAll() NPB:RefreshArrowOptions() E.Libs.AceConfigRegistry:NotifyChange('ElvUI') end)
 	IndicatorBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IndicatorBorder.args.color = ACH:Color(L["Border Color"], nil, 3)

@@ -24,7 +24,7 @@ Install NamePlate Buddy with your addon manager, or place the `ElvUI_NamePlateBu
 
 Go to **Repooc Reforged Plugins > NamePlate Buddy**:
 
-- **Target Indicator Border:** Configure arrow-border colors and health breakpoints. Choose the arrow shape and target-indicator style in ElvUI's **NamePlates** settings.
+- **Target Indicator Border:** Configure arrow-border colors and health breakpoints. Use **Open ElvUI Target Settings** to choose the arrow shape, indicator style, scale, and spacing.
 - **Cast Bar:** Configure important-cast borders and glows. A message explains when this feature is unavailable on your WoW client.
 - **Focus Health Texture:** Enable the focus effect and choose its texture.
 - **Help:** Find support links and credits.
