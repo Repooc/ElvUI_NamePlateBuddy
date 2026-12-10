@@ -49,26 +49,32 @@ local function DetachPreview(preview)
 end
 
 local function PositionPreview(preview)
-	if preview.userPlaced then return end
 	local options = E:Config_GetWindow()
-	if options and options:IsShown() then
-		if preview.dockedTo ~= options then
-			preview:ClearAllPoints()
-			preview:SetPoint('TOPLEFT', options, 'TOPRIGHT', 12, 0)
-			preview.dockedTo = options
-		end
-	elseif preview.dockedTo then
-		-- ElvUI released its window; stop following AceGUI's pooled frame.
-		DetachPreview(preview)
-	elseif not preview:GetPoint() then
-		preview:SetPoint('CENTER', E.UIParent, 'CENTER')
+	if not options or not options:IsShown() then
+		preview:Hide()
+		return false
 	end
+	preview.optionsFrame = options
+	preview.watchedOptions = preview.watchedOptions or {}
+	if not preview.watchedOptions[options] then
+		preview.watchedOptions[options] = true
+		options:HookScript('OnHide', function(self)
+			-- AceGUI may reuse this frame for other addons after ElvUI closes.
+			if preview.optionsFrame == self then preview:Hide() end
+		end)
+	end
+	if not preview.userPlaced and preview.dockedTo ~= options then
+		preview:ClearAllPoints()
+		preview:SetPoint('TOPLEFT', options, 'TOPRIGHT', 4, 0)
+		preview.dockedTo = options
+	end
+	return true
 end
 
 function NPB:UpdateAppearancePreview()
 	local preview = NPB.AppearancePreview
 	if not preview or not preview:IsShown() then return end
-	PositionPreview(preview)
+	if not PositionPreview(preview) then return end
 
 	local db, target = E.db.npbuddy, NP.db.units.TARGET
 	local texture = LSM:Fetch('statusbar', NP.db.statusbar) or E.media.normTex
@@ -140,6 +146,11 @@ end
 
 function NPB:ToggleAppearancePreview()
 	local preview = NPB.AppearancePreview
+	local options = E:Config_GetWindow()
+	if not options or not options:IsShown() then
+		if preview then preview:Hide() end
+		return
+	end
 	if preview then
 		if not preview:IsShown() then PositionPreview(preview) end
 		preview:SetShown(not preview:IsShown())
@@ -172,7 +183,15 @@ function NPB:ToggleAppearancePreview()
 	local close = CreateFrame('Button', nil, preview, 'UIPanelCloseButton')
 	close:SetPoint('TOPRIGHT', -2, -2)
 	preview.close = close
+	close:SetScript('OnEnter', function(self)
+		GameTooltip:SetOwner(self, 'ANCHOR_LEFT')
+		GameTooltip:AddLine(L["Appearance Preview"])
+		GameTooltip:AddLine(L["Shift-Click to restore docking to the right of ElvUI options."], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	close:SetScript('OnLeave', function() GameTooltip:Hide() end)
 	close:SetScript('OnClick', function()
+		GameTooltip:Hide()
 		if IsShiftKeyDown() then
 			preview.userPlaced = nil
 			PositionPreview(preview)
@@ -180,7 +199,7 @@ function NPB:ToggleAppearancePreview()
 			preview:Hide()
 		end
 	end)
-	local description = Label(preview, L["Sample bars use a fixed size. Drag to detach; Shift-click the close button to dock on the right."], -44)
+	local description = Label(preview, L["Sample bars use a fixed size. Drag to detach; Shift-Click the close button to dock on the right."], -44)
 	description:SetWidth(344)
 	description:SetJustifyH('LEFT')
 	description:SetTextColor(0.8, 0.8, 0.8)
@@ -229,6 +248,11 @@ function NPB:ToggleAppearancePreview()
 	preview.health:SetScript('OnValueChanged', function() NPB:UpdateAppearancePreview() end)
 	preview:SetScript('OnShow', function() NPB:UpdateAppearancePreview() end)
 	preview:SetScript('OnHide', function()
+		preview.optionsFrame = nil
+		if preview.dockedTo then
+			preview:ClearAllPoints()
+			preview.dockedTo = nil
+		end
 		NPB:Hide_IsImportantBorder(preview.cast)
 		preview.glowKey = nil
 	end)
