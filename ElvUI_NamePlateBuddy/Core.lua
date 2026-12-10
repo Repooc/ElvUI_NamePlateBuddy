@@ -11,6 +11,7 @@ local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMet
 NPB.Title = GetAddOnMetadata(AddOnName, 'Title')
 
 NPB.Configs = {}
+NPB.Media = { ArrowsBorder = {}, Textures = {} }
 
 function NPB:Print(...)
 	(E.db and _G[E.db.general.messageRedirect] or _G.DEFAULT_CHAT_FRAME):AddMessage(strjoin('', E.media.hexvaluecolor or '|cff00b3ff', 'Nameplate Buddy:|r ', ...)) -- I put DEFAULT_CHAT_FRAME as a fail safe.

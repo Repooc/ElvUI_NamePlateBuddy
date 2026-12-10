@@ -3,6 +3,7 @@ local NPB = E:GetModule('ElvUI_NamePlateBuddy')
 local RRP = LibStub('RepoocReforged-1.0'):LoadMainCategory()
 local NP = E.NamePlates
 local ACH = E.Libs.ACH
+local Media = NPB.Media
 
 local DONATORS = {
 	'None to be displayed at this time.',
@@ -41,7 +42,7 @@ local function RefreshArrows()
 	wipe(Arrows.values)
 	for key, arrow in pairs(E.Media.Arrows) do
 		Arrows.values[key] = E:TextureString(arrow, ':32:32')
-		if E.db.npbuddy.nameplates.enabled and (not E.Media.ArrowsBorder[key] and Arrows.values[key]) then
+		if E.db.npbuddy.nameplates.enabled and (not Media.ArrowsBorder[key] and Arrows.values[key]) then
 			Arrows.values[key] = nil
 		end
 	end
@@ -181,7 +182,7 @@ local function configTable()
 		local db = E.db.npbuddy.nameplates
 		local elvDB = E.db.nameplates.units.TARGET
 		if db.enabled then
-			if E.Media.ArrowsBorder[elvDB.arrow] then
+			if Media.ArrowsBorder[elvDB.arrow] then
 				return elvDB.arrow == key
 			else
 				return key == 'Arrow9'

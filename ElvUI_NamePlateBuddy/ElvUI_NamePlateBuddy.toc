@@ -10,9 +10,9 @@
 ## IconTexture: Interface\AddOns\ElvUI_NamePlateBuddy\Logo
 
 Profile.lua
-Media\SharedMedia.lua
 Libs\Load_Libs.xml
 Core.lua
+Media\SharedMedia.lua
 Modules\Load_Modules.xml
 Plugins\Load_Plugins.xml
 Locales\Load_Locales.xml

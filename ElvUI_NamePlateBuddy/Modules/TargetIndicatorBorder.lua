@@ -1,6 +1,7 @@
 local E = unpack(ElvUI)
 local NP = E.NamePlates
 local NPB = E:GetModule('ElvUI_NamePlateBuddy')
+local Media = NPB.Media
 local canUseHealthCurve = UnitHealthPercent and C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum and Enum.LuaCurveType and E.CreateColorCurve
 
 local targetIndicatorsBorder = {'TopIndicatorBorder', 'LeftIndicatorBorder', 'RightIndicatorBorder'}
@@ -40,7 +41,7 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 	local indicator = NPB:Construct_TargetIndicatorBorder(nameplate)
 	indicator:SetFrameLevel(0)
 
-	indicator.arrow = E.Media.ArrowsBorder[tdb.arrow] or E.Media.ArrowsBorder.Arrow9
+	indicator.arrow = Media.ArrowsBorder[tdb.arrow] or Media.ArrowsBorder.Arrow9
 	indicator.style = tdb.glowStyle
 	indicator.border = npbDB.enabled
 	indicator.borderColor = npbDB.color
