@@ -36,6 +36,69 @@ local function GlowKey(db)
 		(glow.length or 0), glow.lines, tostring(glow.startAnimation), tostring(glow.useColor), color.r, color.g, color.b, color.a }, ':')
 end
 
+-- Keep a small value snapshot so in-place edits and profile switches are detected.
+-- Reuse its tables; idle checks do not rebuild textures, anchors, or backdrops.
+local function CacheValues(cache, values)
+	local changed = false
+	for key, value in pairs(values) do
+		if type(value) == 'table' then
+			if type(cache[key]) ~= 'table' then
+				cache[key] = {}
+				changed = true
+			end
+			changed = CacheValues(cache[key], value) or changed
+		elseif cache[key] ~= value then
+			cache[key] = value
+			changed = true
+		end
+	end
+	for key in pairs(cache) do
+		if values[key] == nil then
+			cache[key] = nil
+			changed = true
+		end
+	end
+	return changed
+end
+
+local function SettingsChanged(preview)
+	local state = preview.settingsState
+	local changed = CacheValues(state.plugin, E.db.npbuddy)
+	changed = CacheValues(state.target, NP.db.units.TARGET) or changed
+	changed = CacheValues(state.nativeColor, NP.db.colors.glowColor) or changed
+	changed = CacheValues(state.classColor, E.myClassColor) or changed
+	if state.statusbar ~= NP.db.statusbar or state.normalTexture ~= E.media.normTex
+		or state.importantCasts ~= NPB.SupportsImportantCasts then
+		state.statusbar, state.normalTexture = NP.db.statusbar, E.media.normTex
+		state.importantCasts = NPB.SupportsImportantCasts
+		changed = true
+	end
+	return changed
+end
+
+local function UpdateSampleHealth(preview)
+	local health = preview.health:GetValue()
+	preview.sampleHealth = health
+	preview.healthText:SetText(L["Sample Health"]..': '..math.floor(health + 0.5)..'%')
+	preview.target:SetValue(health)
+	preview.focus:SetValue(health)
+	local settings = E.db.npbuddy.nameplates
+	local fallback = settings.colorByPlayerClass and E.myClassColor or settings.color
+	local color = fallback
+	if settings.colorByHealth then
+		local colors = settings.colors.healthBreak
+		color = NPB:GetTargetBorderHealthColor({
+			low = colors.low, high = colors.high,
+			bad = colors.threshold.bad and colors.bad or fallback,
+			neutral = colors.threshold.neutral and colors.neutral or fallback,
+			good = colors.threshold.good and colors.good or fallback
+		}, health / 100)
+	end
+	for _, pair in ipairs(preview.arrows) do
+		pair[1]:SetVertexColor(color.r, color.g, color.b, 1)
+	end
+end
+
 local function DetachPreview(preview)
 	local left, top = preview:GetLeft(), preview:GetTop()
 	local scale = preview:GetEffectiveScale() / E.UIParent:GetEffectiveScale()
@@ -76,26 +139,17 @@ function NPB:UpdateAppearancePreview()
 	if not preview or not preview:IsShown() then return end
 	if not PositionPreview(preview) then return end
 
+	local changed = SettingsChanged(preview)
+	local refresh = changed or preview.refreshAppearance
+	if refresh or preview.sampleHealth ~= preview.health:GetValue() then UpdateSampleHealth(preview) end
+	if not refresh then return end
+	preview.refreshAppearance = nil
+
 	local db, target = E.db.npbuddy, NP.db.units.TARGET
 	local texture = LSM:Fetch('statusbar', NP.db.statusbar) or E.media.normTex
-	local health = preview.health:GetValue()
-	preview.healthText:SetText(L["Sample Health"]..': '..math.floor(health + 0.5)..'%')
-	preview.target:SetValue(health)
 	preview.target:SetStatusBarTexture(texture)
 	preview.target:SetStatusBarColor(0.65, 0.2, 0.2)
-
 	local settings = db.nameplates
-	local fallback = settings.colorByPlayerClass and E.myClassColor or settings.color
-	local color = fallback
-	if settings.colorByHealth then
-		local colors = settings.colors.healthBreak
-		color = NPB:GetTargetBorderHealthColor({
-			low = colors.low, high = colors.high,
-			bad = colors.threshold.bad and colors.bad or fallback,
-			neutral = colors.threshold.neutral and colors.neutral or fallback,
-			good = colors.threshold.good and colors.good or fallback
-		}, health / 100)
-	end
 	local arrow = NPB:GetTargetArrow()
 	local nativeColor = NP.db.colors.glowColor
 	for index, pair in ipairs(preview.arrows) do
@@ -114,15 +168,13 @@ function NPB:UpdateAppearancePreview()
 			end
 			region:SetScale(target.arrowScale)
 			region:SetTexture(layer == 1 and NPB.Media.ArrowsBorder[arrow] or E.Media.Arrows[arrow])
-			local tint = layer == 1 and color or nativeColor
-			region:SetVertexColor(tint.r, tint.g, tint.b, layer == 1 and 1 or nativeColor.a)
+			if layer == 2 then region:SetVertexColor(nativeColor.r, nativeColor.g, nativeColor.b, nativeColor.a) end
 			if visible and (layer == 2 or settings.enabled) then region:Show() end
 		end
 	end
 
 	preview.focus:SetStatusBarTexture(db.isFocus.enabled and LSM:Fetch('statusbar', db.isFocus.statusbar, true) or texture)
 	preview.focus:SetStatusBarColor(0.2, 0.75, 0.3)
-	preview.focus:SetValue(health)
 	preview.cast:SetStatusBarTexture(texture)
 	preview.cast:SetStatusBarColor(0.9, 0.7, 0.2)
 	local cast = db.castbar.isImportantBorder
@@ -159,7 +211,9 @@ function NPB:ToggleAppearancePreview()
 
 	preview = CreateFrame('Frame', 'NamePlateBuddyAppearancePreview', E.UIParent, 'BackdropTemplate')
 	NPB.AppearancePreview = preview
-	preview:SetSize(380, 400)
+	preview.settingsState = { plugin = {}, target = {}, nativeColor = {}, classColor = {} }
+	preview.refreshAppearance = true
+	preview:SetSize(380, 360)
 	PositionPreview(preview)
 	preview:SetFrameStrata('FULLSCREEN_DIALOG')
 	preview:SetFrameLevel(100)
@@ -199,13 +253,8 @@ function NPB:ToggleAppearancePreview()
 			preview:Hide()
 		end
 	end)
-	local description = Label(preview, L["Sample bars use a fixed size. Drag to detach; Shift-Click the close button to dock on the right."], -44)
-	description:SetWidth(344)
-	description:SetJustifyH('LEFT')
-	description:SetTextColor(0.8, 0.8, 0.8)
-
-	Label(preview, L["Target Indicator Border"], -88)
-	preview.target = SampleBar(preview, -133)
+	Label(preview, L["Target Indicator Border"], -48)
+	preview.target = SampleBar(preview, -93)
 	preview.arrows = {}
 	for index, rotation in ipairs(rotations) do
 		local pair = {}
@@ -217,15 +266,15 @@ function NPB:ToggleAppearancePreview()
 		end
 		preview.arrows[index] = pair
 	end
-	Label(preview, L["Focus Health Texture"], -182)
-	preview.focus = SampleBar(preview, -208)
-	Label(preview, L["Important Cast Border"], -250)
-	preview.cast = SampleBar(preview, -276)
+	Label(preview, L["Focus Health Texture"], -142)
+	preview.focus = SampleBar(preview, -168)
+	Label(preview, L["Important Cast Border"], -210)
+	preview.cast = SampleBar(preview, -236)
 	preview.cast.IsImportantBorder = CreateFrame('Frame', nil, preview.cast, 'BackdropTemplate')
-	preview.unavailable = Label(preview, L["Important cast borders are unavailable on this WoW version."], -302)
+	preview.unavailable = Label(preview, L["Important cast borders are unavailable on this WoW version."], -262)
 	preview.unavailable:SetWidth(344)
 	preview.unavailable:SetJustifyH('LEFT')
-	preview.healthText = Label(preview, '', -340)
+	preview.healthText = Label(preview, '', -300)
 	preview.health = CreateFrame('Slider', nil, preview, 'BackdropTemplate')
 	preview.health:SetPoint('BOTTOMLEFT', 20, 18)
 	preview.health:SetSize(340, 12)
@@ -246,7 +295,10 @@ function NPB:ToggleAppearancePreview()
 	end
 	preview.health:SetValue(65)
 	preview.health:SetScript('OnValueChanged', function() NPB:UpdateAppearancePreview() end)
-	preview:SetScript('OnShow', function() NPB:UpdateAppearancePreview() end)
+	preview:SetScript('OnShow', function()
+		preview.refreshAppearance = true
+		NPB:UpdateAppearancePreview()
+	end)
 	preview:SetScript('OnHide', function()
 		preview.optionsFrame = nil
 		if preview.dockedTo then
