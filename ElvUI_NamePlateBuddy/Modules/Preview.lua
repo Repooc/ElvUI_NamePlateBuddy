@@ -25,10 +25,10 @@ local function SetStatus(label, text)
 	label:SetShown(text ~= nil)
 end
 
-local function SampleBar(parent, y)
+local function SampleBar(parent, y, width, point, x)
 	local bar = CreateFrame('StatusBar', nil, parent)
-	bar:SetSize(200, 18)
-	bar:SetPoint('TOP', 0, y)
+	bar:SetSize(width or 200, 18)
+	bar:SetPoint(point or 'TOP', x or 0, y)
 	bar:SetMinMaxValues(0, 100)
 	bar:SetValue(65)
 	local background = bar:CreateTexture(nil, 'BACKGROUND')
@@ -95,6 +95,7 @@ local function UpdateSampleHealth(preview)
 	preview.healthText:SetText(L["Sample Health"]..': '..math.floor(health + 0.5)..'%')
 	preview.target:SetValue(health)
 	preview.focus:SetValue(health)
+	preview.normal:SetValue(health)
 	local settings = E.db.npbuddy.nameplates
 	local fallback = settings.colorByPlayerClass and E.myClassColor or settings.color
 	local color = fallback
@@ -193,6 +194,8 @@ function NPB:UpdateAppearancePreview()
 		or not settings.enabled and L["Target borders disabled."] or nil)
 	SetStatus(preview.focusStatus, not db.isFocus.enabled and L["Disabled"] or nil)
 
+	preview.normal:SetStatusBarTexture(texture)
+	preview.normal:SetStatusBarColor(0.2, 0.75, 0.3)
 	preview.focus:SetStatusBarTexture(db.isFocus.enabled and LSM:Fetch('statusbar', db.isFocus.statusbar, true) or texture)
 	preview.focus:SetStatusBarColor(0.2, 0.75, 0.3)
 	preview.cast:SetStatusBarTexture(texture)
@@ -234,7 +237,7 @@ function NPB:ToggleAppearancePreview()
 	NPB.AppearancePreview = preview
 	preview.settingsState = { plugin = {}, target = {}, nativeColor = {}, classColor = {} }
 	preview.refreshAppearance = true
-	preview:SetSize(380, 360)
+	preview:SetSize(380, 384)
 	PositionPreview(preview)
 	preview:SetFrameStrata('FULLSCREEN_DIALOG')
 	preview:SetFrameLevel(100)
@@ -289,13 +292,20 @@ function NPB:ToggleAppearancePreview()
 		preview.arrows[index] = pair
 	end
 	Label(preview, L["Focus Health Texture"], -142)
-	preview.focus = SampleBar(preview, -168)
-	preview.focusStatus = StatusLabel(preview, -190)
-	Label(preview, L["Important Cast Border"], -210)
-	preview.cast = SampleBar(preview, -236)
+	preview.normal = SampleBar(preview, -184, 156, 'TOPLEFT', 18)
+	preview.focus = SampleBar(preview, -184, 156, 'TOPRIGHT', -18)
+	for _, sample in ipairs({ { preview.normal, L["Normal"] }, { preview.focus, L["Focus"] } }) do
+		local label = Label(sample[1], sample[2], 0)
+		label:ClearAllPoints()
+		label:SetPoint('BOTTOM', sample[1], 'TOP', 0, 4)
+		label:SetTextColor(0.8, 0.8, 0.8)
+	end
+	preview.focusStatus = StatusLabel(preview, -214)
+	Label(preview, L["Important Cast Border"], -234)
+	preview.cast = SampleBar(preview, -260)
 	preview.cast.IsImportantBorder = CreateFrame('Frame', nil, preview.cast, 'BackdropTemplate')
-	preview.castStatus = StatusLabel(preview, -262)
-	preview.healthText = Label(preview, '', -300)
+	preview.castStatus = StatusLabel(preview, -286)
+	preview.healthText = Label(preview, '', -324)
 	preview.health = CreateFrame('Slider', nil, preview, 'BackdropTemplate')
 	preview.health:SetPoint('BOTTOMLEFT', 20, 18)
 	preview.health:SetSize(340, 12)
