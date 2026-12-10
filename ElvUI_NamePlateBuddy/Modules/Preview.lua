@@ -12,6 +12,19 @@ local function Label(parent, text, y)
 	return label
 end
 
+local function StatusLabel(parent, y)
+	local label = Label(parent, '', y)
+	label:SetWidth(344)
+	label:SetJustifyH('CENTER')
+	label:SetTextColor(0.65, 0.65, 0.65)
+	return label
+end
+
+local function SetStatus(label, text)
+	label:SetText(text or '')
+	label:SetShown(text ~= nil)
+end
+
 local function SampleBar(parent, y)
 	local bar = CreateFrame('StatusBar', nil, parent)
 	bar:SetSize(200, 18)
@@ -173,6 +186,13 @@ function NPB:UpdateAppearancePreview()
 		end
 	end
 
+	local style = target.glowStyle
+	local hasArrows = style == 'style3' or style == 'style4' or style == 'style5'
+		or style == 'style6' or style == 'style7' or style == 'style8'
+	SetStatus(preview.targetStatus, not hasArrows and L["No arrows in ElvUI's target style."]
+		or not settings.enabled and L["Target borders disabled."] or nil)
+	SetStatus(preview.focusStatus, not db.isFocus.enabled and L["Disabled"] or nil)
+
 	preview.focus:SetStatusBarTexture(db.isFocus.enabled and LSM:Fetch('statusbar', db.isFocus.statusbar, true) or texture)
 	preview.focus:SetStatusBarColor(0.2, 0.75, 0.3)
 	preview.cast:SetStatusBarTexture(texture)
@@ -193,7 +213,8 @@ function NPB:UpdateAppearancePreview()
 		NPB:Hide_IsImportantBorder(preview.cast)
 		preview.glowKey = nil
 	end
-	preview.unavailable:SetShown(not NPB.SupportsImportantCasts)
+	SetStatus(preview.castStatus, not NPB.SupportsImportantCasts and L["Important cast borders are unavailable on this WoW version."]
+		or not cast.enabled and L["Disabled"] or cast.customGlow.enabled == false and L["Glow disabled."] or nil)
 end
 
 function NPB:ToggleAppearancePreview()
@@ -255,6 +276,7 @@ function NPB:ToggleAppearancePreview()
 	end)
 	Label(preview, L["Target Indicator Border"], -48)
 	preview.target = SampleBar(preview, -93)
+	preview.targetStatus = StatusLabel(preview, -123)
 	preview.arrows = {}
 	for index, rotation in ipairs(rotations) do
 		local pair = {}
@@ -268,12 +290,11 @@ function NPB:ToggleAppearancePreview()
 	end
 	Label(preview, L["Focus Health Texture"], -142)
 	preview.focus = SampleBar(preview, -168)
+	preview.focusStatus = StatusLabel(preview, -190)
 	Label(preview, L["Important Cast Border"], -210)
 	preview.cast = SampleBar(preview, -236)
 	preview.cast.IsImportantBorder = CreateFrame('Frame', nil, preview.cast, 'BackdropTemplate')
-	preview.unavailable = Label(preview, L["Important cast borders are unavailable on this WoW version."], -262)
-	preview.unavailable:SetWidth(344)
-	preview.unavailable:SetJustifyH('LEFT')
+	preview.castStatus = StatusLabel(preview, -262)
 	preview.healthText = Label(preview, '', -300)
 	preview.health = CreateFrame('Slider', nil, preview, 'BackdropTemplate')
 	preview.health:SetPoint('BOTTOMLEFT', 20, 18)
