@@ -33,6 +33,8 @@ With target-arrow borders enabled, ElvUI's arrow picker shows shapes with matchi
 
 Health coloring takes priority over class coloring. Unchecked health colors use your class color, or your custom border color when class coloring is off.
 
+Each feature has a **Reset to Defaults** button with confirmation. It restores only that feature in your current profile, leaving other plugin and ElvUI settings unchanged.
+
 ## WoW versions
 
 NamePlate Buddy targets the WoW clients supported by ElvUI, including Wrath Titan Reforged. Features vary by client and by the information WoW allows addons to use. Blizzard's health curves allow your configured gradient to display even when health values are restricted. Class or custom border colors provide a fallback if health coloring is unavailable. Focus styling applies when the focus can be identified.

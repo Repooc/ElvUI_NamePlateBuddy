@@ -85,6 +85,25 @@ local function SetOptionValue(info, db, updateFn, ...)
 	end
 end
 
+local function ResetFeature(section)
+	if section == 'nameplates' then
+		E.db.npbuddy.nameplates = E:CopyTable({}, P.npbuddy.nameplates)
+		NPB:RefreshArrowOptions()
+		NPB:RefreshTargetIndicatorBorders()
+	elseif section == 'castbar' then
+		E.db.npbuddy.castbar.isImportantBorder = E:CopyTable({}, P.npbuddy.castbar.isImportantBorder)
+		NPB:RefreshIsImportantBorders()
+	elseif section == 'isFocus' then
+		E.db.npbuddy.isFocus = E:CopyTable({}, P.npbuddy.isFocus)
+		NPB:Update_IsFocus()
+	end
+	E.Libs.AceConfigRegistry:NotifyChange('ElvUI')
+end
+
+local function CreateResetButton(section, title)
+	return ACH:Execute(L["Reset to Defaults"], L["Restore only this feature's settings in the current profile."], 100, function() ResetFeature(section) end, nil, format(L["Reset %s to defaults for the current profile?"], title), 180)
+end
+
 local function GetMainCategory()
 	local rrp = E.Options.args.rrp
 	if not rrp then
@@ -141,6 +160,7 @@ local function configTable()
 	Focus.args.description = ACH:Description(L["Replace the focus nameplate's health texture. The previous texture is restored when focus changes or this feature is disabled."], 0)
 	Focus.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
 	Focus.args.statusbar = ACH:SharedMediaStatusbar(L["Texture"], nil, 2, nil, nil, nil, function() return not E.db.npbuddy.isFocus.enabled end)
+	Focus.args.reset = CreateResetButton('isFocus', L["Focus Health Texture"])
 
 	--* CastBar Tab
 	local CastBar = ACH:Group(L["Cast Bar"], nil, 2)
@@ -152,6 +172,7 @@ local function configTable()
 	CastBar.args.isImportantBorder = IsImportantBorder
 	IsImportantBorder.inline = true
 	IsImportantBorder.hidden = function() return not NPB.SupportsImportantCasts end
+	IsImportantBorder.args.reset = CreateResetButton('castbar', L["Important Cast Border"])
 	IsImportantBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
 	IsImportantBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IsImportantBorder.args.color = ACH:Color(L["Border Color"], nil, 3)
@@ -181,6 +202,7 @@ local function configTable()
 	--* Indicator Border Tab
 	local IndicatorBorder = ACH:Group(L["Target Indicator Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates, P.npbuddy.nameplates) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates, function() NP:ConfigureAll() end, ...) end)
 	NameplateBuddy.args.indicatorBorder = IndicatorBorder
+	IndicatorBorder.args.reset = CreateResetButton('nameplates', L["Target Indicator Border"])
 	IndicatorBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(info, value) E.db.npbuddy.nameplates[info[#info]] = value NP:ConfigureAll() NPB:RefreshArrowOptions() E.Libs.AceConfigRegistry:NotifyChange('ElvUI') end)
 	IndicatorBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IndicatorBorder.args.color = ACH:Color(L["Border Color"], nil, 3)
