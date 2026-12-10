@@ -11,6 +11,13 @@ function NPB:Hide_IsImportantBorder(castbar)
 	local border = castbar and castbar.IsImportantBorder
 	if not border then return end
 
+	if border.pulseAnim then
+		border.pulseAnim:Stop()
+		border.pulse:Hide()
+		border.pulseActive = nil
+		local color = border.borderColor
+		if color then border:SetBackdropBorderColor(color.r, color.g, color.b, color.a) end
+	end
 	if border.glowStyle then
 		LCG.HideOverlayGlow(border, border.glowStyle)
 		border.glowStyle = nil
@@ -61,17 +68,64 @@ function NPB:Update_IsImportantBorderStyle(castbar)
 	else
 		r, g, b, a = color.r, color.g, color.b, color.a
 	end
-	border:SetBackdropBorderColor(r, g, b, a)
+	border.backdropInfo = backdropInfo
+	border.borderColor = { r = r, g = g, b = b, a = a }
+	border:SetBackdropBorderColor(r, g, b, border.pulseActive and 0 or a)
+	if border.pulse then
+		border.pulse:SetBackdrop(backdropInfo)
+		local glow = db.customGlow
+		local tint = glow.useColor and glow.color or border.borderColor
+		border.pulse:SetBackdropBorderColor(tint.r, tint.g, tint.b, tint.a)
+	end
+end
+
+local function ShowPulse(border, glow)
+	if not border.pulse then
+		-- Animate a child so restricted importance still controls parent alpha.
+		local pulse = CreateFrame('Frame', nil, border, 'BackdropTemplate')
+		pulse:SetAllPoints(border)
+		pulse:SetFrameLevel(border:GetFrameLevel() + 1)
+		border.pulse = pulse
+		local animation = pulse:CreateAnimationGroup()
+		animation:SetLooping('REPEAT')
+		border.pulseAnim = animation
+		for order = 1, 2 do
+			local fade = animation:CreateAnimation('Alpha')
+			fade:SetOrder(order)
+			fade:SetFromAlpha(order == 1 and 0.25 or 1)
+			fade:SetToAlpha(order == 1 and 1 or 0.25)
+			fade:SetSmoothing('IN_OUT')
+		end
+	end
+	local tint = glow.useColor and glow.color or border.borderColor
+	border.pulse:SetBackdrop(border.backdropInfo)
+	border.pulse:SetBackdropBorderColor(tint.r, tint.g, tint.b, tint.a)
+	for _, fade in ipairs({ border.pulseAnim:GetAnimations() }) do
+		fade:SetDuration((glow.duration or 1) / 2)
+	end
+	border.pulseActive = true
+	border:SetBackdropBorderColor(0, 0, 0, 0)
+	border.pulse:Show()
+	border.pulseAnim:Play()
 end
 
 function NPB:Show_IsImportantGlow(border)
 	local db = E.db.npbuddy.castbar.isImportantBorder
+	if db.customGlow.style == 'Pulsing Border' then
+		ShowPulse(border, db.customGlow)
+		return
+	end
 	-- ElvUI's glow wrapper passes custom colors straight to LibCustomGlow.
 	local custom = {}
 	for key, value in pairs(db.customGlow) do custom[key] = value end
 	local color = custom.color
 	custom.color = { color.r, color.g, color.b, color.a }
-	LCG.ShowOverlayGlow(border, custom)
+	if custom.style == 'Pixel Glow' and (custom.length or 0) > 0 then
+		-- ElvUI's wrapper does not forward the library's segment-length argument.
+		LCG.PixelGlow_Start(border, custom.useColor and custom.color or nil, custom.lines, custom.speed, custom.length, custom.size)
+	else
+		LCG.ShowOverlayGlow(border, custom)
+	end
 	border.glowStyle = custom.style
 end
 

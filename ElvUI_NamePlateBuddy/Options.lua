@@ -189,17 +189,18 @@ local function configTable()
 	IsImportantBorder.args.customGlow = ACH:Group(L["Custom Glow"], nil, 10, nil, function(info) return GetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder.customGlow, P.npbuddy.castbar.isImportantBorder.customGlow) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder.customGlow, function() NPB:RefreshIsImportantBorders() end, ...) end)
 	IsImportantBorder.args.customGlow.inline = true
 	IsImportantBorder.args.customGlow.disabled = function() return not E.db.npbuddy.castbar.isImportantBorder.enabled end
-	IsImportantBorder.args.customGlow.args.enabled = ACH:Toggle(L["Enable Glow"], L["Show an animated glow around the important cast border. Disable to keep only the border."], 0)
-	IsImportantBorder.args.customGlow.args.style = ACH:Select(L["Style"], nil, 1, function() local tbl = {} for _, name in next, E.Libs.CustomGlow.glowList do tbl[name] = L[name] end return tbl end)
-	IsImportantBorder.args.customGlow.args.speed = ACH:Range(L["SPEED"], nil, 2, { min = -1, max = 1, softMin = -0.5, softMax = 0.5, step = .01, bigStep = .05 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style == 'Proc Glow' end)
-	IsImportantBorder.args.customGlow.args.duration = ACH:Range(L["Duration"], nil, 2, { min = 0.1, max = 2, step = 0.1 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Proc Glow' end)
+	IsImportantBorder.args.customGlow.args.enabled = ACH:Toggle(L["Enable Glow"], L["Animate the important cast border or add a glow. Disable to keep a steady border."], 0)
+	IsImportantBorder.args.customGlow.args.style = ACH:Select(L["Style"], nil, 1, function() local tbl = {} for _, name in next, E.Libs.CustomGlow.glowList do tbl[name] = L[name] end tbl['Pulsing Border'] = L["Pulsing Border"] return tbl end)
+	IsImportantBorder.args.customGlow.args.speed = ACH:Range(L["SPEED"], nil, 2, { min = -1, max = 1, softMin = -0.5, softMax = 0.5, step = .01, bigStep = .05 }, nil, nil, nil, nil, function() local style = E.db.npbuddy.castbar.isImportantBorder.customGlow.style return style == 'Proc Glow' or style == 'Pulsing Border' end)
+	IsImportantBorder.args.customGlow.args.duration = ACH:Range(L["Duration"], nil, 2, { min = 0.1, max = 2, step = 0.1 }, nil, nil, nil, nil, function() local style = E.db.npbuddy.castbar.isImportantBorder.customGlow.style return style ~= 'Proc Glow' and style ~= 'Pulsing Border' end)
 	IsImportantBorder.args.customGlow.args.size = ACH:Range(L["Size"], nil, 3, { min = 1, max = 5, step = 1 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Pixel Glow' end)
+	IsImportantBorder.args.customGlow.args.length = ACH:Range(L["Segment Length"], L["Length of each moving Pixel Glow segment. Set to 0 for automatic length."], 3.5, { min = 0, max = 100, step = 1 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Pixel Glow' end)
 	IsImportantBorder.args.customGlow.args.lines = ACH:Range(function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style == 'Pixel Glow' and L["Lines"] or L["Particles"] end, nil, 4, { min = 1, max = 20, step = 1 }, nil, nil, nil, nil, function() local style = E.db.npbuddy.castbar.isImportantBorder.customGlow.style return style ~= 'Pixel Glow' and style ~= 'Autocast Shine' end)
 	IsImportantBorder.args.customGlow.args.startAnimation = ACH:Toggle(L["Start Animation"], nil, 5, nil, nil, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Proc Glow' end)
 	IsImportantBorder.args.customGlow.args.spacer1 = ACH:Spacer(10, 'full', function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style == 'Action Button Glow' end)
 	IsImportantBorder.args.customGlow.args.useColor = ACH:Toggle(L["Custom Color"], nil, 11)
 	IsImportantBorder.args.customGlow.args.color = ACH:Color(L["COLOR"], nil, 12, true, nil, nil, nil, function() return IsCastGlowDisabled() or not E.db.npbuddy.castbar.isImportantBorder.customGlow.useColor end)
-	for _, key in ipairs({ 'style', 'speed', 'duration', 'size', 'lines', 'startAnimation', 'useColor' }) do
+	for _, key in ipairs({ 'style', 'speed', 'duration', 'size', 'length', 'lines', 'startAnimation', 'useColor' }) do
 		IsImportantBorder.args.customGlow.args[key].disabled = IsCastGlowDisabled
 	end
 

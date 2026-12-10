@@ -11,7 +11,7 @@ Customize ElvUI's nameplates with colored target arrow borders, important cast h
 ## Features
 
 - **Target-arrow borders:** Add borders to supported ElvUI target arrows. Choose a custom color, your class color, or a health gradient with adjustable colors and breakpoints.
-- **Important-cast highlights:** Add a border and optional glow to nameplate casts Blizzard marks as important. Customize the border's color and thickness, plus the glow's style, color, and animation settings. Available on clients that provide spell-importance information.
+- **Important-cast highlights:** Add a border and optional glow to nameplate casts Blizzard marks as important. Customize the border's color and thickness, plus the glow's style, color, and animation settings. Pixel Glow supports adjustable segment length for short moving dashes; Pulsing Border fades the border in and out without stretched button artwork. Available on clients that provide spell-importance information.
 - **Focus health texture:** Give your focus nameplate a different health-bar texture. Choose from SharedMedia textures, including the bundled **Trenchy Focus** texture. The previous texture returns when focus changes or the feature is disabled.
 
 Each feature can be enabled and configured separately in your ElvUI profile.

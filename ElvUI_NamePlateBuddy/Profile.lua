@@ -37,6 +37,7 @@ P.npbuddy = {
 				speed = 0.3,
 				lines = 8,
 				size = 1,
+				length = 0,
 			},
 		}
 	},

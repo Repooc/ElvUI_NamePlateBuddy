@@ -33,7 +33,7 @@ local rotations = {
 local function GlowKey(db)
 	local glow, color = db.customGlow, db.customGlow.color
 	return table.concat({ tostring(glow.enabled), glow.style, glow.speed, glow.duration, glow.size,
-		glow.lines, tostring(glow.startAnimation), tostring(glow.useColor), color.r, color.g, color.b, color.a }, ':')
+		(glow.length or 0), glow.lines, tostring(glow.startAnimation), tostring(glow.useColor), color.r, color.g, color.b, color.a }, ':')
 end
 
 local function DetachPreview(preview)
