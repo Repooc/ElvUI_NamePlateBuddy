@@ -43,6 +43,7 @@ local function GetOptions()
 end
 
 function NPB:UpdateOptions()
+	NPB:RefreshArrowOptions()
 	NPB:RefreshTargetIndicatorBorders()
 	NPB:RefreshIsImportantBorders()
 	NPB:Update_IsFocus()

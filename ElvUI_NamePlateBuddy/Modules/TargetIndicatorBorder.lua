@@ -5,6 +5,12 @@ local Media = NPB.Media
 local canUseHealthCurve = UnitHealthPercent and C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum and Enum.LuaCurveType and E.CreateColorCurve
 
 local targetIndicatorsBorder = {'TopIndicatorBorder', 'LeftIndicatorBorder', 'RightIndicatorBorder'}
+
+function NPB:GetTargetArrow()
+	local arrow = NP.db.units.TARGET.arrow
+	return E.db.npbuddy.nameplates.enabled and not Media.ArrowsBorder[arrow] and 'Arrow9' or arrow
+end
+
 function NPB:Construct_TargetIndicatorBorder(nameplate)
 	if not nameplate then return end
 	if nameplate.TargetIndicatorBorder then return nameplate.TargetIndicatorBorder end
@@ -29,6 +35,16 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 	local db = NP:PlateDB(nameplate)
 	local tdb = NP.db.units.TARGET
 	local npbDB = E.db.npbuddy.nameplates
+	local arrow = NPB:GetTargetArrow()
+	local target = nameplate.TargetIndicator
+	if target then
+		-- Match the border without replacing the profile's saved arrow choice.
+		local texture = E.Media.Arrows[arrow] or E.Media.Arrows.Arrow9
+		if target.arrow ~= texture then
+			target.arrow = texture
+			if target.ForceUpdate and nameplate.__unit and nameplate:IsElementEnabled('TargetIndicator') then target:ForceUpdate() end
+		end
+	end
 	if nameplate.frameType == 'PLAYER' or not npbDB.enabled or not db.enable or db.nameOnly or tdb.glowStyle == 'none' then
 		if enabled then
 			nameplate:DisableElement('TargetIndicatorBorder')
@@ -41,7 +57,7 @@ function NPB:Update_TargetIndicatorBorder(nameplate)
 	local indicator = NPB:Construct_TargetIndicatorBorder(nameplate)
 	indicator:SetFrameLevel(0)
 
-	indicator.arrow = Media.ArrowsBorder[tdb.arrow] or Media.ArrowsBorder.Arrow9
+	indicator.arrow = Media.ArrowsBorder[arrow]
 	indicator.style = tdb.glowStyle
 	indicator.border = npbDB.enabled
 	indicator.borderColor = npbDB.color

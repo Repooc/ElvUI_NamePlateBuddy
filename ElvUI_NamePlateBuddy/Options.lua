@@ -36,8 +36,15 @@ local DONATOR_STRING = table.concat(DONATORS, '|n')
 local DEVELOPER_STRING = table.concat(DEVELOPERS, '|n')
 local TESTER_STRING = table.concat(TESTERS, '|n')
 
-local function RefreshArrows()
-	local Arrows = E.Options.args.nameplates.args.targetGroup.args.arrows
+local function GetArrowOptions()
+	local nameplates = E.Options.args.nameplates
+	local target = nameplates and nameplates.args.targetGroup
+	return target and target.args.arrows
+end
+
+function NPB:RefreshArrowOptions()
+	local Arrows = GetArrowOptions()
+	if not Arrows then return end
 
 	wipe(Arrows.values)
 	for key, arrow in pairs(E.Media.Arrows) do
@@ -46,6 +53,7 @@ local function RefreshArrows()
 			Arrows.values[key] = nil
 		end
 	end
+	Arrows.get = function(_, key) return NPB:GetTargetArrow() == key end
 end
 
 local function GetOptionValue(info, db, defaultDb)
@@ -77,7 +85,7 @@ local function configTable()
     --* Repooc Reforged Plugin section
     local rrp = E.Options.args.rrp
     if not rrp then print("Error Loading Repooc Reforged Plugin Library") return end
-	RefreshArrows()
+	NPB:RefreshArrowOptions()
 
 	--* Plugin Section
 	local NameplateBuddy = ACH:Group(gsub(NPB.Title, "^.-|r%s", ""), nil, 6, 'tab', nil, nil, function() return not NP.Initialized end)
@@ -126,7 +134,7 @@ local function configTable()
 	--* Indicator Border Tab
 	local IndicatorBorder = ACH:Group(L["Target Indicator Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates, P.npbuddy.nameplates) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates, function() NP:ConfigureAll() end, ...) end)
 	NameplateBuddy.args.indicatorBorder = IndicatorBorder
-	IndicatorBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(info, value) E.db.npbuddy.nameplates[info[#info]] = value NP:ConfigureAll() RefreshArrows() E.Libs.AceConfigRegistry:NotifyChange('ElvUI') end)
+	IndicatorBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(info, value) E.db.npbuddy.nameplates[info[#info]] = value NP:ConfigureAll() NPB:RefreshArrowOptions() E.Libs.AceConfigRegistry:NotifyChange('ElvUI') end)
 	IndicatorBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IndicatorBorder.args.color = ACH:Color(L["Border Color"], nil, 3)
 	IndicatorBorder.args.spacer2 = ACH:Spacer(4, 'full')
@@ -188,21 +196,6 @@ local function configTable()
 	Donators.inline = true
 	Donators.args.string = ACH:Description(DONATOR_STRING, 1, 'medium')
 
-	--* ElvUI Nameplate Modification
-	local Arrows = E.Options.args.nameplates.args.targetGroup.args.arrows
-	Arrows.get = function(_, key)
-		local db = E.db.npbuddy.nameplates
-		local elvDB = E.db.nameplates.units.TARGET
-		if db.enabled then
-			if Media.ArrowsBorder[elvDB.arrow] then
-				return elvDB.arrow == key
-			else
-				return key == 'Arrow9'
-			end
-		else
-			return elvDB.arrow == key
-		end
-	end
 end
 
 tinsert(NPB.Configs, configTable)
