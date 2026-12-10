@@ -8,6 +8,7 @@ L["Download"] = true
 L["Help Testing Development Versions"] = true
 L["Help"] = true
 L["Wago Page"] = true
+L["NamePlate Buddy requires ElvUI %s or later. Update ElvUI, then reload your UI."] = true
 L["Focus Health Texture"] = true
 L["Replace the focus nameplate's health texture. The previous texture is restored when focus changes or this feature is disabled."] = true
 L["Important Cast Border"] = true

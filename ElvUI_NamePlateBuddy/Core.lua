@@ -1,4 +1,4 @@
-local E = unpack(ElvUI)
+local E, L = unpack(ElvUI)
 local EP = LibStub('LibElvUIPlugin-1.0')
 local NP = E.NamePlates
 local AddOnName, Engine = ...
@@ -9,6 +9,7 @@ _G[AddOnName] = Engine
 local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
 
 NPB.Title = GetAddOnMetadata(AddOnName, 'Title')
+NPB.RequiredVersion = 16.04
 
 NPB.Configs = {}
 NPB.Media = { ArrowsBorder = {}, Textures = {} }
@@ -48,6 +49,11 @@ function NPB:UpdateOptions()
 end
 
 function NPB:Initialize()
+	if E.version < NPB.RequiredVersion then
+		NPB:Print(format(L["NamePlate Buddy requires ElvUI %s or later. Update ElvUI, then reload your UI."], NPB.RequiredVersion))
+		return
+	end
+
 	EP:RegisterPlugin(AddOnName, GetOptions, nil, NPB.versionString)
 	if not NP.Initialized then return end
 
