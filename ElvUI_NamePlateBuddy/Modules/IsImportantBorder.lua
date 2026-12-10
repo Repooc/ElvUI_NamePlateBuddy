@@ -3,6 +3,7 @@ local NP = E:GetModule('NamePlates')
 local NPB = E:GetModule('ElvUI_NamePlateBuddy')
 local LCG = E.Libs.CustomGlow
 local IsSpellImportant = C_Spell and C_Spell.IsSpellImportant
+NPB.SupportsImportantCasts = type(IsSpellImportant) == 'function'
 
 local EDGE_FILE = [[Interface\BUTTONS\WHITE8X8]]
 

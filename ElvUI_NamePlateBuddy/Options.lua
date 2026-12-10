@@ -84,65 +84,77 @@ local function configTable()
 	rrp.args.npb = NameplateBuddy
 	NameplateBuddy.args.version = ACH:Header(format('|cff99ff33%s|r', NPB.versionString), 1)
 
-	--* General Tab
-	local General = ACH:Group(L["General"], nil, 1, 'tab')
-	NameplateBuddy.args.general = General
-
 	--* Focus Health Texture
-	local Focus = ACH:Group(L["Focus"], nil, 3, nil, function(info) return GetOptionValue(info, E.db.npbuddy.isFocus, P.npbuddy.isFocus) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.isFocus, function() NPB:Update_IsFocus() end, ...) end)
-	General.args.focus = Focus
-	Focus.inline = true
+	local Focus = ACH:Group(L["Focus Health Texture"], nil, 3, nil, function(info) return GetOptionValue(info, E.db.npbuddy.isFocus, P.npbuddy.isFocus) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.isFocus, function() NPB:Update_IsFocus() end, ...) end)
+	NameplateBuddy.args.focus = Focus
+	Focus.args.description = ACH:Description(L["Replace the focus nameplate's health texture. The previous texture is restored when focus changes or this feature is disabled."], 0)
 	Focus.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
-	Focus.args.statusbar = ACH:SharedMediaStatusbar(L["Health"], nil, 2, nil, nil, nil, function() return not E.db.npbuddy.isFocus.enabled end)
+	Focus.args.statusbar = ACH:SharedMediaStatusbar(L["Texture"], nil, 2, nil, nil, nil, function() return not E.db.npbuddy.isFocus.enabled end)
 
 	--* CastBar Tab
-	local CastBar = ACH:Group(L["CastBar"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.castbar, P.npbuddy.castbar) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.castbar, function() NPB:RefreshIsImportantBorders() end, ...) end)
-	General.args.castBar = CastBar
+	local CastBar = ACH:Group(L["Castbar"], nil, 2)
+	NameplateBuddy.args.castBar = CastBar
+	CastBar.args.unavailable = ACH:Description(L["Important cast borders are unavailable on this WoW version."], 0)
+	CastBar.args.unavailable.hidden = function() return NPB.SupportsImportantCasts end
 
-	local IsImportantBorder = ACH:Group(L["IsImportant Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder, P.npbuddy.castbar.isImportantBorder) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder, function() NPB:RefreshIsImportantBorders() end, ...) end)
+	local IsImportantBorder = ACH:Group(L["Important Cast Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder, P.npbuddy.castbar.isImportantBorder) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder, function() NPB:RefreshIsImportantBorders() end, ...) end)
 	CastBar.args.isImportantBorder = IsImportantBorder
 	IsImportantBorder.inline = true
+	IsImportantBorder.hidden = function() return not NPB.SupportsImportantCasts end
 	IsImportantBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
 	IsImportantBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IsImportantBorder.args.color = ACH:Color(L["Border Color"], nil, 3)
 	IsImportantBorder.args.colorByPlayerClass = ACH:Toggle(L["Color by Class"], nil, 4)
 	IsImportantBorder.args.thickness = ACH:Range(L["Border Thickness"], nil, 5, { min = 1, max = 10, step = 1 })
+	IsImportantBorder.args.color.disabled = function() local db = E.db.npbuddy.castbar.isImportantBorder return not db.enabled or db.colorByPlayerClass end
+	IsImportantBorder.args.colorByPlayerClass.disabled = function() return not E.db.npbuddy.castbar.isImportantBorder.enabled end
+	IsImportantBorder.args.thickness.disabled = function() return not E.db.npbuddy.castbar.isImportantBorder.enabled end
 
 	IsImportantBorder.args.customGlow = ACH:Group(L["Custom Glow"], nil, 10, nil, function(info) return GetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder.customGlow, P.npbuddy.castbar.isImportantBorder.customGlow) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.castbar.isImportantBorder.customGlow, function() NPB:RefreshIsImportantBorders() end, ...) end)
 	IsImportantBorder.args.customGlow.inline = true
+	IsImportantBorder.args.customGlow.disabled = function() return not E.db.npbuddy.castbar.isImportantBorder.enabled end
 	IsImportantBorder.args.customGlow.args.style = ACH:Select(L["Style"], nil, 1, function() local tbl = {} for _, name in next, E.Libs.CustomGlow.glowList do tbl[name] = L[name] end return tbl end)
 	IsImportantBorder.args.customGlow.args.speed = ACH:Range(L["SPEED"], nil, 2, { min = -1, max = 1, softMin = -0.5, softMax = 0.5, step = .01, bigStep = .05 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style == 'Proc Glow' end)
-	IsImportantBorder.args.customGlow.args.duration = ACH:Range(L["SPEED"], nil, 2, { min = 0.1, max = 2, step = 0.1 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Proc Glow' end)
+	IsImportantBorder.args.customGlow.args.duration = ACH:Range(L["Duration"], nil, 2, { min = 0.1, max = 2, step = 0.1 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Proc Glow' end)
 	IsImportantBorder.args.customGlow.args.size = ACH:Range(L["Size"], nil, 3, { min = 1, max = 5, step = 1 }, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Pixel Glow' end)
 	IsImportantBorder.args.customGlow.args.lines = ACH:Range(function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style == 'Pixel Glow' and L["Lines"] or L["Particles"] end, nil, 4, { min = 1, max = 20, step = 1 }, nil, nil, nil, nil, function() local style = E.db.npbuddy.castbar.isImportantBorder.customGlow.style return style ~= 'Pixel Glow' and style ~= 'Autocast Shine' end)
 	IsImportantBorder.args.customGlow.args.startAnimation = ACH:Toggle(L["Start Animation"], nil, 5, nil, nil, nil, nil, nil, nil, function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style ~= 'Proc Glow' end)
 	IsImportantBorder.args.customGlow.args.spacer1 = ACH:Spacer(10, 'full', function() return E.db.npbuddy.castbar.isImportantBorder.customGlow.style == 'Action Button Glow' end)
 	IsImportantBorder.args.customGlow.args.useColor = ACH:Toggle(L["Custom Color"], nil, 11)
-	IsImportantBorder.args.customGlow.args.color = ACH:Color(L["COLOR"], nil, 12, true, nil, nil, nil, function() return not E.db.npbuddy.castbar.isImportantBorder.customGlow.useColor end)
+	IsImportantBorder.args.customGlow.args.color = ACH:Color(L["COLOR"], nil, 12, true, nil, nil, nil, function() local db = E.db.npbuddy.castbar.isImportantBorder return not db.enabled or not db.customGlow.useColor end)
 
 	--* Indicator Border Tab
-	local IndicatorBorder = ACH:Group(L["Indicator Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates, P.npbuddy.nameplates) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates, function() NP:ConfigureAll() end, ...) end)
-	General.args.indicatorBorder = IndicatorBorder
+	local IndicatorBorder = ACH:Group(L["Target Indicator Border"], nil, 1, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates, P.npbuddy.nameplates) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates, function() NP:ConfigureAll() end, ...) end)
+	NameplateBuddy.args.indicatorBorder = IndicatorBorder
 	IndicatorBorder.args.enabled = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(info, value) E.db.npbuddy.nameplates[info[#info]] = value NP:ConfigureAll() RefreshArrows() E.Libs.AceConfigRegistry:NotifyChange('ElvUI') end)
 	IndicatorBorder.args.spacer1 = ACH:Spacer(2, 'full')
 	IndicatorBorder.args.color = ACH:Color(L["Border Color"], nil, 3)
 	IndicatorBorder.args.spacer2 = ACH:Spacer(4, 'full')
-	IndicatorBorder.args.colorByHealth = ACH:Toggle(L["Color by Health (Gradient)"], L["Enable smooth color transitions between good, average, and bad health colors based on health percentage."], 5)
-	IndicatorBorder.args.colorByPlayerClass = ACH:Toggle(L["Color by Class (Player)"], L["Enable to color by your current class."], 6)
+	IndicatorBorder.args.colorByHealth = ACH:Toggle(L["Color by Health (Gradient)"], L["Health coloring takes priority over class and custom border colors. Unavailable health values use the class or custom color."], 5)
+	IndicatorBorder.args.colorByPlayerClass = ACH:Toggle(L["Color by Class (Player)"], L["Use your class color when health coloring is off, unavailable, or a health color is unchecked."], 6)
+	IndicatorBorder.args.color.disabled = function() local db = E.db.npbuddy.nameplates return not db.enabled or db.colorByPlayerClass end
+	IndicatorBorder.args.colorByHealth.disabled = function() return not E.db.npbuddy.nameplates.enabled end
+	IndicatorBorder.args.colorByPlayerClass.disabled = function() return not E.db.npbuddy.nameplates.enabled end
 
 	IndicatorBorder.args.spacer3 = ACH:Spacer(10, 'full')
 
-	local HealthBreak = ACH:Group(L["Health Breakpoint"], nil, nil, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates.colors.healthBreak, P.npbuddy.nameplates.colors.healthBreak) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates.colors.healthBreak, function() NP:ConfigureAll() end, ...) end)
+	local HealthBreak = ACH:Group(L["Health Colors"], nil, 10, nil, function(info) return GetOptionValue(info, E.db.npbuddy.nameplates.colors.healthBreak, P.npbuddy.nameplates.colors.healthBreak) end, function(info, ...) SetOptionValue(info, E.db.npbuddy.nameplates.colors.healthBreak, function() NP:ConfigureAll() end, ...) end)
 	IndicatorBorder.args.healthBreak = HealthBreak
 	HealthBreak.inline = true
+	HealthBreak.disabled = function() local db = E.db.npbuddy.nameplates return not db.enabled or not db.colorByHealth end
+	HealthBreak.args.description = ACH:Description(L["Equal breakpoints blend directly from bad to good."], 0)
 	HealthBreak.args.spacer1 = ACH:Spacer(2, 'full')
 	HealthBreak.args.bad = ACH:Color(L["Bad"], nil, 3)
 	HealthBreak.args.good = ACH:Color(L["Good"], nil, 4)
 	HealthBreak.args.neutral = ACH:Color(L["Neutral"], nil, 5)
 	HealthBreak.args.spacer2 = ACH:Spacer(10, 'full')
-	HealthBreak.args.low = ACH:Range(L["Low"], L["Bad"], 11, { min = 0, max = 0.5, step = 0.01, isPercent = true })
-	HealthBreak.args.high = ACH:Range(L["High"], L["Good"], 12, { min = 0.5, max = 1, step = 0.01, isPercent = true })
-	HealthBreak.args.threshold = ACH:MultiSelect(L["Threshold"], nil, 20, { bad = L["Bad"], good = L["Good"], neutral = L["Neutral"] }, nil, nil, function(_, key) return E.db.npbuddy.nameplates.colors.healthBreak.threshold[key] end, function(_, key, value) E.db.npbuddy.nameplates.colors.healthBreak.threshold[key] = value NP:ConfigureAll() end)
+	HealthBreak.args.low = ACH:Range(L["Low"], L["Health percentage where the border reaches the neutral color."], 11, { min = 0, max = 0.5, step = 0.01, isPercent = true })
+	HealthBreak.args.high = ACH:Range(L["High"], L["Health percentage where the border reaches the good color."], 12, { min = 0.5, max = 1, step = 0.01, isPercent = true })
+	HealthBreak.args.threshold = ACH:MultiSelect(L["Use Health Colors"], L["Unchecked colors use your class color, or the custom border color when class coloring is off."], 20, { bad = L["Bad"], good = L["Good"], neutral = L["Neutral"] }, nil, nil, function(_, key) return E.db.npbuddy.nameplates.colors.healthBreak.threshold[key] end, function(_, key, value) E.db.npbuddy.nameplates.colors.healthBreak.threshold[key] = value NP:ConfigureAll() end)
+	for _, key in ipairs({ 'bad', 'neutral', 'good' }) do
+		local color = key
+		HealthBreak.args[color].disabled = function() local db = E.db.npbuddy.nameplates return not db.enabled or not db.colorByHealth or not db.colors.healthBreak.threshold[color] end
+	end
 
 	--* Help Tab
 	local Help = ACH:Group(L["Help"], nil, 99, nil, nil, nil, false)
